@@ -14,6 +14,7 @@ sys.path.insert(0, str(root_dir))
 import cv2
 import numpy as np
 
+from src.evaluation.dataset_labels import folder_label
 from src.detection.yolo_detector import YOLODetector
 from src.tracking.deepsort_tracker import DeepSORTTracker
 from src.pose.mediapipe_estimator import MediaPipeEstimator
@@ -24,7 +25,7 @@ from src.snatch.signature_config import StandardMotorcycleSnatchSignature
 
 
 def diagnose_video(video_path: str, max_frames: int = 150):
-    print(f"\n{'='*70}\nAnalyzing: {Path(video_path).name} ({'SNATCH' if 'Snatch Theft' in video_path else 'NORMAL'})\n{'='*70}")
+    print(f"\n{'='*70}\nAnalyzing: {Path(video_path).name} ({ {1: 'SNATCH', 0: 'NORMAL'}.get(folder_label(video_path), 'UNLABELLED') })\n{'='*70}")
     
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():

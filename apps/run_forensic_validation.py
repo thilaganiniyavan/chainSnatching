@@ -1,15 +1,14 @@
 """Batch Executable for Evidence Preservation and Forensic Effectiveness Evaluation Study.
 
-Executes:
-1. Ground Truth Generation (ground_truth.csv)
-2. Evidence Preservation Analysis across pipeline stages
-3. Event Recall, Precision, F1-Score, FP/FN Calculation
-4. Per-Class Object Preservation Analysis (person, motorcycle, bicycle, car, bus, truck)
-5. Motion Filtering Impact Analysis (objects retained per removed frame)
-6. Architecture Effectiveness Evaluation (Configs A-D)
-7. Statistical Validation & Hypothesis Testing (paired t-tests, p-values, Cohen's d)
-8. Publication Figures Generation (5 PNG Trade-off Plots)
-9. Master Forensic Validation Report Generation (forensic_validation_report.md)
+Executes (measured frame/object counts only):
+1. Ground truth index from dataset folders (Snatch Theft / Normal)
+2. Incident-frame retention across pipeline stages
+3. Per-video proximity-candidate counts (not detection metrics)
+4. Per-class object preservation after motion filtering
+5. Motion filtering impact analysis and figure
+6. Summary report (forensic_validation_report.md)
+
+Detection metrics and Config A-D comparisons: apps/run_research_experiments.py.
 """
 
 import os

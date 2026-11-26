@@ -22,10 +22,12 @@ from src.snatch.signature_matcher import SignatureMatcher
 # Helpers
 # ======================================================================
 
-def _make_fusion(patterns=None, actions=None, speed: float = 5.0, dist: float = 50.0) -> FusedInteraction:
+def _make_fusion(patterns=None, actions=None, speed: float = 5.0, dist: float = 50.0, acc: float | None = None) -> FusedInteraction:
     pats = patterns if patterns is not None else ["APPROACH_PATTERN", "INTERACTION_PATTERN", "REACH_GRAB_RETRACT_PATTERN", "ESCAPE_PATTERN"]
     acts = actions if actions is not None else [{"action_label": "Reaching", "action_confidence": 0.90}]
-    acc = 3.0 if speed > 0 else 0.0
+    # Acceleration is explicit: previously any speed > 0 implied a 3.0 peak
+    # acceleration, which made a near-stationary walker look like a getaway.
+    acc = (3.0 if speed > 0 else 0.0) if acc is None else acc
 
     return FusedInteraction(
         fusion_id="FUSED-INT-001",
@@ -54,7 +56,9 @@ class TestSignatureMatcher:
         assert isinstance(res, SnatchSignatureResult)
         assert res.signature_score == 1.0
         assert res.decision == "High Confidence Match"
-        assert len(res.matched_evidence) == 6
+        # 4-state model: approach (S0), grab (S1), victim jerk (S2), escape (S3)
+        assert {e["component"] for e in res.matched_evidence} == {
+            "closing_approach_vector", "directed_grab", "victim_reactive_jerk", "rapid_getaway_escape"}
         assert len(res.missing_evidence) == 0
 
     def test_evaluate_partial_match(self):
@@ -65,11 +69,13 @@ class TestSignatureMatcher:
             actions=[{"action_label": "Walking", "action_confidence": 0.80}],
             speed=0.01,
             dist=200.0,
+            acc=0.0,
         )
 
         res = matcher.evaluate(fusion)
         assert res.decision in ("Weak Match", "Partial Match")
-        assert len(res.missing_evidence) > 0
+        missing = {e["component"] for e in res.missing_evidence}
+        assert {"directed_grab", "victim_reactive_jerk", "rapid_getaway_escape"} <= missing
 
     def test_evaluate_no_match(self):
         matcher = SignatureMatcher(template=StandardMotorcycleSnatchSignature())

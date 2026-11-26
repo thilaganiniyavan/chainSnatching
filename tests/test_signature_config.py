@@ -32,7 +32,8 @@ class TestSignatureConfig:
         assert "INTERACTION_PATTERN" in tmpl.required_patterns
         assert "Reaching" in tmpl.target_actions
         assert "Grabbing" in tmpl.target_actions
-        assert tmpl.decision_thresholds["High Confidence Match"] == 0.85
+        # Lowered from 0.85 to 0.80 with the 4-state redesign ("panel review 1")
+        assert tmpl.decision_thresholds["High Confidence Match"] == 0.80
 
     def test_pedestrian_signature_defaults(self):
         tmpl = PedestrianSnatchSignature()

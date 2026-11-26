@@ -5,13 +5,15 @@ Trains Spatial-Temporal Graph Convolutional Network on CCTV skeleton sequences w
 - Temporal convolution with residual connections.
 - Class-weighted CrossEntropyLoss with Label Smoothing (0.1).
 - CosineAnnealingWarmRestarts learning rate schedule.
-- Checkpoint export to models/stgcn_coco17.pth.
+- Video-level train/validation split (no window leakage).
+- Reusable train_model() used by train_stgcn_cv.py for cross-validation.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import random
 import sys
 import time
 import numpy as np
@@ -119,79 +121,62 @@ def evaluate(
     return avg_loss, acc, per_class_acc
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Train ST-GCN Skeleton Action Model")
-    parser.add_argument("--data", type=str, default="data/skeleton_dataset.npz", help="Dataset path")
-    parser.add_argument("--output", type=str, default="models/stgcn_coco17.pth", help="Checkpoint output path")
-    parser.add_argument("--epochs", type=int, default=120, help="Number of training epochs")
-    parser.add_argument("--batch-size", type=int, default=32, help="Batch size")
-    parser.add_argument("--lr", type=float, default=2e-3, help="Initial learning rate")
-    args = parser.parse_args()
+def train_model(
+    data_path: str,
+    train_indices: list[int],
+    val_indices: list[int],
+    output: str,
+    epochs: int = 120,
+    batch_size: int = 32,
+    lr: float = 2e-3,
+    seed: int = 42,
+    verbose: bool = True,
+) -> dict:
+    """Train one ST-GCN on ``train_indices``, select the best epoch on ``val_indices``.
 
-    if not os.path.exists(args.data):
-        print(f"Error: Dataset file not found at {args.data}. Run train/extract_skeleton_dataset.py first.")
-        return
+    Returns a summary dict (best epoch, best validation accuracy, sample counts).
+    """
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
 
-    os.makedirs(os.path.dirname(args.output) if os.path.dirname(args.output) else ".", exist_ok=True)
-
+    os.makedirs(os.path.dirname(output) if os.path.dirname(output) else ".", exist_ok=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print("=" * 80)
-    print(f" ST-GCN ACTION RECOGNITION TRAINING")
-    print(f" Device: {device} | Checkpoint Target: {args.output}")
-    print("=" * 80)
+    raw = np.load(data_path, allow_pickle=True)
 
-    # Load data and build train/validation split (80/20)
-    raw = np.load(args.data, allow_pickle=True)
-    N = len(raw["y"])
-    np.random.seed(42)
-    indices = np.random.permutation(N)
-    split_idx = int(0.80 * N)
-    train_indices = indices[:split_idx].tolist()
-    val_indices = indices[split_idx:].tolist()
+    train_ds = SkeletonActionDataset(data_path, augment=True, indices=train_indices)
+    val_ds = SkeletonActionDataset(data_path, augment=False, indices=val_indices)
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=False)
+    val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
-    train_ds = SkeletonActionDataset(args.data, augment=True, indices=train_indices)
-    val_ds = SkeletonActionDataset(args.data, augment=False, indices=val_indices)
-
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=False)
-    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False)
-
-    print(f" Total Samples: {N} (Train: {len(train_ds)}, Val: {len(val_ds)})")
-
-    # Compute smoothed class weights for loss balancing (square-root inverse frequency)
+    # Smoothed class weights (square-root inverse frequency) from TRAINING samples only
     y_train = raw["y"][train_indices]
     counts = np.bincount(y_train, minlength=len(ACTION_TAXONOMY))
     weights = np.where(counts > 0, 1.0 / np.power(np.maximum(counts, 1), 0.5), 0.0)
     weights = weights / (np.sum(weights) + 1e-6) * len(ACTION_TAXONOMY)
     class_weights_t = torch.tensor(weights, dtype=torch.float32).to(device)
 
-    # Instantiate model
-    model = STGCNModelPyTorch(
-        in_channels=4,
-        num_classes=len(ACTION_TAXONOMY),
-        num_joints=17,
-    ).to(device)
-
+    model = STGCNModelPyTorch(in_channels=4, num_classes=len(ACTION_TAXONOMY), num_joints=17).to(device)
     adj = build_normalized_adjacency(num_joints=17).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-3)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-3)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(optimizer, T_0=30, T_mult=2, eta_min=1e-5)
     criterion = nn.CrossEntropyLoss(weight=class_weights_t, label_smoothing=0.10)
 
-    best_val_acc = 0.0
+    best_val_acc, best_epoch = -1.0, 0
     start_time = time.time()
+    if verbose:
+        print(f" Train samples: {len(train_ds)} | Val samples: {len(val_ds)} | Device: {device}")
+        print(f"{'Epoch':<8} | {'Train Loss':<11} | {'Train Acc':<10} | {'Val Loss':<10} | {'Val Acc':<10} | {'Status'}")
+        print("-" * 70)
 
-    print("\nStarting Training Loop:")
-    print(f"{'Epoch':<8} | {'Train Loss':<11} | {'Train Acc':<10} | {'Val Loss':<10} | {'Val Acc':<10} | {'Status'}")
-    print("-" * 70)
-
-    for epoch in range(1, args.epochs + 1):
+    for epoch in range(1, epochs + 1):
         tr_loss, tr_acc = train_epoch(model, train_loader, optimizer, criterion, adj, device)
-        val_loss, val_acc, per_class = evaluate(model, val_loader, criterion, adj, device)
+        val_loss, val_acc, _ = evaluate(model, val_loader, criterion, adj, device) if len(val_ds) else (0.0, 0.0, {})
         scheduler.step()
 
         is_best = val_acc > best_val_acc
-        status = "[BEST]" if is_best else ""
         if is_best:
-            best_val_acc = val_acc
+            best_val_acc, best_epoch = val_acc, epoch
             torch.save({
                 "model_state_dict": model.state_dict(),
                 "taxonomy": ACTION_TAXONOMY,
@@ -199,16 +184,67 @@ def main():
                 "val_acc": val_acc,
                 "in_channels": 4,
                 "num_joints": 17,
-            }, args.output)
-
-        if epoch % 5 == 0 or epoch == 1 or is_best:
-            print(f"{epoch:03d}/{args.epochs:03d}  | {tr_loss:<11.4f} | {tr_acc * 100:<9.1f}% | {val_loss:<10.4f} | {val_acc * 100:<9.1f}% | {status}")
+            }, output)
+        if verbose and (epoch % 10 == 0 or epoch == 1 or is_best):
+            print(f"{epoch:03d}/{epochs:03d}  | {tr_loss:<11.4f} | {tr_acc * 100:<9.1f}% | {val_loss:<10.4f} | {val_acc * 100:<9.1f}% | {'[BEST]' if is_best else ''}")
 
     elapsed = time.time() - start_time
-    print("-" * 70)
-    print(f"\n Training finished in {elapsed:.1f}s ({elapsed / 60:.2f} min).")
-    print(f" Best Validation Accuracy: {best_val_acc * 100:.2f}%")
-    print(f" Model saved to: {os.path.abspath(args.output)} ({os.path.getsize(args.output) / 1024:.1f} KB)\n")
+    if verbose:
+        print(f" Finished in {elapsed / 60:.1f} min. Best val acc {best_val_acc * 100:.2f}% (epoch {best_epoch}) -> {output}")
+    return {
+        "output": output,
+        "best_epoch": best_epoch,
+        "best_val_acc": round(float(best_val_acc), 4),
+        "n_train": len(train_ds),
+        "n_val": len(val_ds),
+        "seconds": round(elapsed, 1),
+    }
+
+
+def video_level_split(videos: np.ndarray, labels_by_video: dict[str, int], val_fraction: float, seed: int) -> tuple[list[int], list[int]]:
+    """Split sample indices so that each VIDEO is entirely in train or in val.
+
+    A window-level random split puts overlapping windows of the same person
+    in both sets, which makes validation accuracy meaningless.
+    """
+    rng = random.Random(seed)
+    val_videos: set[str] = set()
+    for cls in (1, 0):
+        group = sorted(v for v, c in labels_by_video.items() if c == cls)
+        rng.shuffle(group)
+        n_val = max(1, round(len(group) * val_fraction)) if len(group) > 1 else 0
+        val_videos.update(group[:n_val])
+    train_idx = [i for i, v in enumerate(videos) if v not in val_videos]
+    val_idx = [i for i, v in enumerate(videos) if v in val_videos]
+    return train_idx, val_idx
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Train a single ST-GCN Skeleton Action Model (video-level split)")
+    parser.add_argument("--data", type=str, default="data/skeleton_dataset.npz", help="Dataset path")
+    parser.add_argument("--output", type=str, default="models/stgcn_coco17.pth", help="Checkpoint output path")
+    parser.add_argument("--epochs", type=int, default=120, help="Number of training epochs")
+    parser.add_argument("--batch-size", type=int, default=32, help="Batch size")
+    parser.add_argument("--lr", type=float, default=2e-3, help="Initial learning rate")
+    parser.add_argument("--val-fraction", type=float, default=0.2, help="Fraction of VIDEOS held out for validation")
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    if not os.path.exists(args.data):
+        print(f"Error: Dataset file not found at {args.data}. Run train/extract_skeleton_dataset.py first.")
+        return
+    raw = np.load(args.data, allow_pickle=True)
+    if "video" not in raw.files:
+        print("Error: dataset has no per-sample 'video' field, so it cannot be split by video. "
+              "Re-run train/extract_skeleton_dataset.py.")
+        return
+
+    print("NOTE: this single model is trained on (most of) the dataset. Do NOT use it to evaluate "
+          "detection on these videos; use train/train_stgcn_cv.py fold models instead.\n")
+    videos = raw["video"]
+    labels_by_video = {str(v): int(s) for v, s in zip(videos, raw["is_snatch"])}
+    train_idx, val_idx = video_level_split(videos, labels_by_video, args.val_fraction, args.seed)
+    train_model(args.data, train_idx, val_idx, args.output, args.epochs, args.batch_size, args.lr, args.seed)
 
 
 if __name__ == "__main__":

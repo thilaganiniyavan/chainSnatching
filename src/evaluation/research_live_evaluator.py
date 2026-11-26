@@ -22,6 +22,8 @@ import numpy as np
 from configs.detection_config import ALLOWED_CLASSES
 from src.core.models.frame_context import FrameContext
 from src.detection.detector import Detector
+from src.evaluation.dataset_labels import filter_labelled, is_incident_video  # noqa: F401  (re-exported)
+from src.evaluation.stgcn_folds import FoldMap
 from src.evaluation.system_monitor import SystemResourceMonitor
 from src.pipeline.action_recognition_stage import ActionRecognitionStage
 from src.pipeline.behaviour_fusion_stage import BehaviourFusionStage
@@ -153,8 +155,20 @@ ABLATION_SPECS: list[PipelineSpec] = [
 ]
 
 
-def discover_snatch_videos(dataset_paths: Iterable[str] | None = None) -> list[str]:
-    """Recursively discover Snatch 1.0 (and override) video files, de-duplicated."""
+def discover_snatch_videos(
+    dataset_paths: Iterable[str] | None = None,
+    labelled_only: bool = True,
+) -> list[str]:
+    """Recursively discover Snatch 1.0 (and override) video files, de-duplicated.
+
+    With ``labelled_only`` (default), videos outside a ``Snatch Theft`` /
+    ``Normal`` folder are dropped, since they have no ground truth.
+    """
+    found = _discover_all_videos(dataset_paths)
+    return filter_labelled(found) if labelled_only else found
+
+
+def _discover_all_videos(dataset_paths: Iterable[str] | None) -> list[str]:
     paths = list(dataset_paths) if dataset_paths else list(DEFAULT_SNATCH_DATASET_DIRS)
     found: list[str] = []
     seen: set[str] = set()
@@ -178,15 +192,6 @@ def discover_snatch_videos(dataset_paths: Iterable[str] | None = None) -> list[s
     return sorted(found)
 
 
-def is_incident_video(video_path: str) -> bool:
-    """Return True if the video is labelled as a snatch incident in Snatch 1.0."""
-    normalized = video_path.replace("\\", "/")
-    name = os.path.basename(video_path).lower()
-    if "/Normal/" in normalized or normalized.rstrip("/").endswith("/Normal"):
-        return False
-    if "Snatch Theft" in video_path or "snatch" in name:
-        return True
-    return "Normal" not in video_path
 
 
 def person_vehicle_proximity_score(detections: list[Any]) -> float:
@@ -206,18 +211,20 @@ def person_vehicle_proximity_score(detections: list[Any]) -> float:
 
 
 def binary_roc_auc(y_true: list[int], y_score: list[float]) -> float:
-    """Trapezoidal ROC-AUC. Returns 0.5 if only one class is present."""
+    """Exact ROC-AUC via the Mann-Whitney statistic. Returns 0.5 if only one class.
+
+    AUC = P(score_pos > score_neg) + 0.5 * P(score_pos == score_neg).
+    Ties count as half, so the result does not depend on the order of videos
+    with equal scores (the previous argsort/trapezoid version did).
+    """
     if not y_true or len(set(y_true)) < 2:
         return 0.5
-    order = np.argsort(-np.asarray(y_score, dtype=float))
-    y = np.asarray(y_true, dtype=float)[order]
-    tps = np.cumsum(y)
-    fps = np.cumsum(1.0 - y)
-    tpr = tps / max(tps[-1], 1e-9)
-    fpr = fps / max(fps[-1], 1e-9)
-    tpr = np.concatenate([[0.0], tpr, [1.0]])
-    fpr = np.concatenate([[0.0], fpr, [1.0]])
-    return float(np.trapz(tpr, fpr))
+    s = np.asarray(y_score, dtype=float)
+    y = np.asarray(y_true, dtype=int)
+    pos, neg = s[y == 1], s[y == 0]
+    greater = (pos[:, None] > neg[None, :]).sum()
+    ties = (pos[:, None] == neg[None, :]).sum()
+    return float((greater + 0.5 * ties) / (len(pos) * len(neg)))
 
 
 def classification_metrics(y_true: list[int], y_pred: list[int], y_score: list[float]) -> dict[str, float]:
@@ -281,6 +288,8 @@ class LiveResearchEvaluator:
         fusion_strategy: str = "weighted_confidence",
         decision_threshold: float = POSITIVE_THRESHOLD,
         max_frames: int | None = None,
+        normal_max_seconds: float | None = None,
+        stgcn_fold_map: str | None = None,
     ) -> None:
         self.detector = detector
         self.pose_backend = pose_backend
@@ -288,6 +297,13 @@ class LiveResearchEvaluator:
         self.fusion_strategy = fusion_strategy
         self.decision_threshold = decision_threshold
         self.max_frames = max_frames
+        # Time cap applied only to Normal (negative) videos, converted to
+        # frames with each video's own fps. None = no extra cap.
+        self.normal_max_seconds = normal_max_seconds
+        # Cross-validation fold map: each video is scored by the ST-GCN fold
+        # model that was trained WITHOUT it. None = default checkpoint, which was
+        # trained on the evaluated videos (leaky; not valid for reporting).
+        self.fold_map = FoldMap(stgcn_fold_map) if stgcn_fold_map else None
         self.monitor = SystemResourceMonitor()
 
     def _ensure_detector(self) -> Detector:
@@ -326,7 +342,12 @@ class LiveResearchEvaluator:
             handles["sequence"] = SkeletonSequenceStage(fps=fps)
             stages.append(handles["sequence"])
         if spec.use_action:
-            handles["action"] = ActionRecognitionStage(backend_name=self.action_backend, fps=fps)
+            recognizer_kwargs = {}
+            if self.fold_map is not None and self.action_backend.lower() == "stgcn":
+                recognizer_kwargs["weights_path"] = self.fold_map.checkpoint_for(video_name)
+            handles["action"] = ActionRecognitionStage(
+                backend_name=self.action_backend, fps=fps, recognizer_kwargs=recognizer_kwargs
+            )
             stages.append(handles["action"])
         if spec.use_fusion:
             handles["fusion"] = BehaviourFusionStage(fusion_strategy=self.fusion_strategy, fps=fps)
@@ -384,9 +405,14 @@ class LiveResearchEvaluator:
             fps = 20.0
 
         limit_frames = max_frames if max_frames is not None else self.max_frames
+        if not gt_positive and self.normal_max_seconds and self.normal_max_seconds > 0:
+            normal_cap = int(round(self.normal_max_seconds * fps))
+            limit_frames = min(limit_frames, normal_cap) if limit_frames else normal_cap
         target_frames = min(total_frames, limit_frames) if (limit_frames and total_frames > 0) else total_frames
 
         stages, handles = self._build_stages(spec, fps=fps, video_name=video_name)
+        action_handle = handles.get("action")
+        stgcn_checkpoint = getattr(getattr(action_handle, "recognizer", None), "weights_path", "") if action_handle else ""
         pipeline = Pipeline(stages=stages) if stages else None
         mog2 = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=16, detectShadows=True) if spec.use_motion else None
 
@@ -469,6 +495,7 @@ class LiveResearchEvaluator:
             "processed_frames": processed_cnt,
             "total_frames": eval_total,
             "elapsed_seconds": round(elapsed, 2),
+            "stgcn_checkpoint": os.path.relpath(stgcn_checkpoint) if stgcn_checkpoint else "",
         }
 
     def evaluate_spec_on_videos(
@@ -486,10 +513,13 @@ class LiveResearchEvaluator:
             try:
                 row = self.evaluate_video(spec, video_path, max_frames=max_frames)
             except Exception as exc:
+                # A crash is NOT a "Normal" prediction: flag it and exclude it
+                # from the metrics so it cannot inflate true negatives.
                 print(f"  ! Failed {os.path.basename(video_path)}: {exc}")
                 row = {
                     "video_name": os.path.basename(video_path),
                     "video_path": video_path,
+                    "error": f"{type(exc).__name__}: {exc}",
                     "ground_truth_positive": int(is_incident_video(video_path)),
                     "predicted_positive": 0,
                     "decision_score": 0.0,
@@ -513,9 +543,11 @@ class LiveResearchEvaluator:
             rows.append(row)
             gc.collect()
 
-        y_true = [int(r["ground_truth_positive"]) for r in rows]
-        y_pred = [int(r["predicted_positive"]) for r in rows]
-        y_score = [float(r["decision_score"]) for r in rows]
+        ok_rows = [r for r in rows if not r.get("error")]
+        y_true = [int(r["ground_truth_positive"]) for r in ok_rows]
+        y_pred = [int(r["predicted_positive"]) for r in ok_rows]
+        y_score = [float(r["decision_score"]) for r in ok_rows]
         metrics = classification_metrics(y_true, y_pred, y_score)
         metrics["config_name"] = spec.name
+        metrics["n_failed"] = len(rows) - len(ok_rows)
         return rows, metrics

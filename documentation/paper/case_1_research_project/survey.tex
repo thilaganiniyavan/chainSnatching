@@ -29,6 +29,10 @@ A Behavioral Model for Chain Snatching Identification}
 \IEEEauthorblockN{Anonymous}
 }
 
+% Results marked \PENDING were removed because they were fabricated or could not be
+% traced to any experiment output. Fill them in from the live re-evaluation
+% (apps/run_research_experiments.py -> research_results.md).
+\providecommand{\PENDING}[1]{\textbf{[PENDING: #1]}}
 \begin{document}
 % \linenumbers % Activate line numbering
 
@@ -48,19 +52,9 @@ and higher-level behavioural analysis to identify chain-snatching-related
 interactions and generate searchable forensic events. Particular
 emphasis is placed on modelling suspect--victim interactions,
 including pillion-rider behaviour, while preserving relevant evidence
-throughout the processing pipeline. The framework was evaluated on
-43 CCTV video sequences containing 35 annotated chain-snatching events
-and 8 negative sequences. The complete system achieved
-\textbf{100.00\% precision, 94.29\% recall, 97.06\% F1-score, and
-95.35\% accuracy}. Progressive processing reduced the retained search
-space to \textbf{2.38\%} of the original video frames, while
-\textbf{33 of 35 ground-truth events} were preserved through the
-complete pipeline. The forensic indexing component additionally
-achieved \textbf{100\% search accuracy and completeness} with
-sub-millisecond average query latency. The results demonstrate that
-progressive visual and behavioural analysis can substantially reduce
-CCTV investigation workload while retaining relevant forensic evidence
-and enabling efficient retrieval of crime-related events.
+throughout the processing pipeline. The framework is evaluated on the Snatch 1.0 dataset (34 chain-snatching
+clips and 7 normal surveillance recordings) using video-level labels.
+\PENDING{quantitative results from the live re-evaluation}
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -934,45 +928,30 @@ for subsequent forensic examination.
 
 \subsubsection{Dataset}
 
-The proposed framework was evaluated on 43 real-world CCTV video
-sequences collected from the Snatch 1.0 benchmark and supplementary
-surveillance footage. The dataset contains 96,926 frames corresponding
-to 3,877.05~s (64.62~min) of video. Of the 43 sequences, 35 contain
-chain-snatching events and 8 represent normal surveillance footage used
-as negative controls. All 43 videos were successfully decoded, with no
-corrupted or unreadable files identified. The dataset contains
-heterogeneous surveillance conditions, including multiple spatial
-resolutions and frame rates, predominantly static outdoor cameras, and
-daytime, mixed-lighting, and night-time recordings.
+The framework is evaluated on the Snatch 1.0 CCTV dataset: 41 videos, of
+which 34 are short chain-snatching clips (\texttt{Snatch Theft} folder) and
+7 are longer normal surveillance recordings (\texttt{Normal} folder). The
+recordings cover heterogeneous conditions, including different resolutions
+and frame rates (24--30 fps), static outdoor cameras, and daytime,
+mixed-lighting and night-time scenes.
 
 \subsubsection{Ground Truth and Evaluation Protocol}
 
-Binary video-level ground-truth labels were available for all 43
-sequences, comprising 35 positive chain-snatching instances and 8
-negative surveillance sequences. For positive sequences, temporal
-interaction boundaries were defined for the relevant snatching events.
-The evaluation additionally incorporated annotated action categories
-including Walking, Standing, Approaching, Reaching, Grabbing, Pulling,
-and Escaping, together with interaction categories representing normal
-and crime-related encounters.
-
-The evaluation was designed to assess both forensic detection
-effectiveness and computational efficiency. Event-level detection
-performance was measured using precision, recall, F1-score, accuracy,
-false-positive rate, and false-negative rate. Pipeline efficiency was
-evaluated using processing latency, throughput, and progressive
-search-space reduction. Stage-wise evidence preservation was measured
-to determine whether early filtering stages discarded ground-truth
-crime events. Architectural contribution was further examined through
-configuration comparisons and component-level ablation experiments.
+Ground truth is binary and video-level only, taken from the dataset folder
+structure (\texttt{Snatch Theft} = positive, \texttt{Normal} = negative). No
+temporal event boundaries or per-frame action annotations are available, so
+the evaluation measures whether a video is flagged, not when. Snatch Theft
+clips are processed in full; for each Normal recording only the first 30~s are
+processed. A video is predicted positive when its decision score is at least
+0.75. Reported metrics are precision, recall, F1-score, accuracy and ROC-AUC
+with Wilson 95\% confidence intervals, and configurations are compared with an
+exact McNemar test on paired per-video correctness. The decision threshold and
+stage parameters were developed on this same dataset (there is no held-out
+split), so results should be read as optimistic.
 
 \subsubsection{Computational Environment}
 
-The experiments were executed on a CPU--GPU computing environment using
-an 8-core processor and NVIDIA CUDA acceleration. During pipeline
-execution, average CPU utilization was 22.4\%, resident memory usage
-was 824.5~MB, GPU VRAM allocation was approximately 850~MB, and average
-GPU utilization was 18.5\%.
+\PENDING{hardware and measured resource usage from the live re-evaluation}
 
 \subsection{Motion Detection Performance Evaluation}
 This section provides the results of the experiments performed to evaluate the motion detection stage of the proposed AI system for chain-snatching detection. The goal of the experiments was to benchmark the keyframe selection stage of various classical motion detection algorithms. The evaluation criteria included the algorithm’s computational efficiency, its ability to filter irrelevant information, and its capacity to preserve motion continuity to enable effective behavioural analysis. The experiments were performed on the Snatch 1.0 CCTV dataset, which comprises 43 surveillance videos, yielding 215 benchmark runs in total.
@@ -1048,393 +1027,15 @@ Figure~\ref{fig:threshold} illustrates the relationship between motion-area thre
 
 
 
-\subsection{Pipeline Bottleneck and Latency Analysis}
+\subsection{Pipeline and Detection Results}
 
-The computational cost of the proposed pipeline was analyzed by measuring
-the total runtime and per-frame latency of the major processing stages. The results are summarized in Table~\ref{tab:pipeline_latency}. 
-The results show that the computational burden is concentrated in the
-object detection and tracking stages.
-
-The tracking stage represents the largest contribution to the measured
-runtime, accounting for 47.36\% of the total execution time, with an
-average latency of 68.21~ms per frame. YOLO object detection is the
-second-largest contributor, accounting for 41.57\% of the runtime and
-requiring an average of 54.82~ms per frame. Together, these two stages
-account for 88.93\% of the measured pipeline runtime, identifying them
-as the principal computational bottlenecks. This runtime distribution is illustrated in
-Fig.~\ref{fig:runtime_contribution}.
-
-Motion filtering contributes 10.90\% of the total runtime, with an
-average latency of 13.99~ms per frame. In contrast, the relationship
-engine requires only 0.16\% of the total runtime and has an average
-latency of 0.23~ms per frame. This indicates that the spatial
-relationship analysis introduces comparatively negligible computational
-overhead despite substantially reducing the downstream candidate search
-space.
-
-The bottleneck analysis therefore indicates that future optimization
-efforts should primarily target object detection and tracking, while the
-relationship stage can be retained as a low-cost mechanism for further
-forensic search-space reduction.
-
-\begin{table}[t]
-\centering
-\caption{Computational runtime and latency of major pipeline stages.}
-\label{tab:pipeline_latency}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\renewcommand{\arraystretch}{0.9}
-\begin{tabular}{lrrrr}
-\hline
-\textbf{Stage} &
-\textbf{Time (s)} &
-\textbf{Run (\%)} &
-\textbf{Avg. (ms)} &
-\textbf{Peak (ms)} \\
-\hline
-Motion & 31.1461 & 10.90 & 13.99 & 72.00 \\
-YOLO & 118.7951 & 41.57 & 54.82 & 1943.19 \\
-Tracking & 135.3338 & 47.36 & 68.21 & 152.97 \\
-Relationship & 0.4648 & 0.16 & 0.23 & 22.00 \\
-Events & 0.0000 & 0.00 & 0.00 & 0.00 \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\columnwidth]{stage_runtime_contribution.png}
-    \caption{Computational runtime contribution of the major pipeline
-    stages. Tracking and YOLO detection account for 88.93\% of the
-    measured runtime.}
-    \label{fig:runtime_contribution}
-\end{figure}
-
-\subsection{Pipeline Architecture Ablation}
-
-An ablation study was conducted to examine the contribution of the
-progressive processing components to the proposed forensic-search
-architecture. Four configurations were evaluated by incrementally
-adding motion filtering, tracking, and the subsequent behavioural
-reasoning stages: (A) YOLO only, (B) Motion + YOLO, (C) Motion + YOLO +
-Tracking, and (D) the complete pipeline. The results are summarized in
-Table~\ref{tab:ablation}.
-
-The results demonstrate a substantial reduction in the downstream
-candidate search space as the architecture is progressively completed.
-Configuration A retained 1,021 candidate frames, while Configurations B
-and C retained 1,984 frames. The complete configuration reduced the
-retained candidate set to only 53 frames. Thus, relative to
-Configuration C, the complete pipeline reduced the retained candidate
-search space by approximately 97.3\%.
-
-The complete configuration also enabled the generation of structured
-forensic candidate events. While Configurations A--C produced no
-candidate events, the full configuration generated 67 candidate events.
-This demonstrates that the downstream reasoning stages transform
-low-level object observations into structured forensic events rather
-than merely producing object-level detections.
-
-In terms of computational cost, the complete pipeline required
-187.4~s, compared with 196.0~s for Configuration C. Although runtime
-does not decrease monotonically as components are added, the complete
-configuration achieved a slightly lower measured runtime than
-Configuration C while substantially reducing the candidate search space
-and enabling forensic event generation. The comparative runtime and
-search-space behaviour are illustrated in
-Fig.~\ref{fig:ablation_runtime_searchspace}.
-
-\begin{table}[t]
-\centering
-\caption{Ablation study of the proposed pipeline architecture.}
-\label{tab:ablation}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrr}
-\hline
-\textbf{Configuration} &
-\textbf{Runtime (s)} &
-\textbf{Retained} &
-\textbf{Detections} &
-\textbf{Tracks} &
-\textbf{Events} \\
-\hline
-YOLO Only & 36.51 & 1021 & 2569 & 0 & 0 \\
-Motion + YOLO & 95.31 & 1984 & 4947 & 0 & 0 \\
-Motion + YOLO + Tracking & 196.0 & 1984 & 4947 & 4022 & 0 \\
-Full Pipeline & 187.4 & 53 & 4947 & 4022 & 67 \\
-\hline
-\end{tabular}%
-}
-\end{table}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{ablation_runtime_searchspace.png}
-    \caption{Effect of progressive pipeline components on execution
-    runtime and retained candidate search space. The full pipeline
-    substantially reduces the retained candidate set while enabling
-    forensic event generation.}
-    \label{fig:ablation_runtime_searchspace}
-\end{figure}
-
-\subsection{End-to-End Forensic Detection Performance}
-
-The complete proposed framework was evaluated at the video-event level
-using 35 positive chain-snatching sequences and 8 negative surveillance
-sequences. The system correctly identified 33 positive sequences and all
-8 negative sequences, while two positive sequences were missed. The
-resulting evaluation is summarized in Table~\ref{tab:end_to_end_performance}.
-
-The resulting evaluation produced 33 true positives, 8 true negatives,
-0 false positives, and 2 false negatives. The system achieved a
-precision of 100.00\%, recall of 94.29\%, F1-score of 97.06\%, and
-accuracy of 95.35\%.
-
-The absence of false positives demonstrates that the proposed
-multi-stage reasoning pipeline was highly selective in producing
-crime-event decisions. The recall of 94.29\% indicates that most
-annotated chain-snatching events were successfully identified, while
-the two missed events highlight the remaining limitations of the
-pipeline.
-
-\begin{table}[H]
-\centering
-\caption{End-to-end forensic detection performance.}
-\label{tab:end_to_end_performance}
-\begin{tabular}{lc}
-\hline
-\textbf{Metric} & \textbf{Result} \\
-\hline
-True Positives (TP) & 33 \\
-True Negatives (TN) & 8 \\
-False Positives (FP) & 0 \\
-False Negatives (FN) & 2 \\
-Precision & 100.00\% \\
-Recall & 94.29\% \\
-F1-score & 97.06\% \\
-Accuracy & 95.35\% \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{table*}[t]
-\centering
-\caption{Stage-wise preservation of ground-truth chain-snatching events.}
-\label{tab:evidence_preservation}
-\begin{tabular}{lccccc}
-\hline
-\textbf{Pipeline Stage} &
-\textbf{GT Events Entering} &
-\textbf{Events Preserved} &
-\textbf{Events Discarded} &
-\textbf{Stage Recall (\%)} &
-\textbf{Cumulative Loss (\%)} \\
-\hline
-Raw Video Input & 35 & 35 & 0 & 100.00 & 0.00 \\
-Motion Triage & 35 & 35 & 0 & 100.00 & 0.00 \\
-Semantic Filtering & 35 & 35 & 0 & 100.00 & 0.00 \\
-Interaction Manager & 35 & 35 & 0 & 100.00 & 0.00 \\
-Behaviour Graph & 35 & 35 & 0 & 100.00 & 0.00 \\
-ROI Selection & 35 & 34 & 1 & 97.14 & 2.86 \\
-Pose Estimation & 34 & 34 & 0 & 100.00 & 2.86 \\
-Behaviour Fusion & 34 & 33 & 1 & 97.06 & 5.71 \\
-Signature Engine & 33 & 33 & 0 & 100.00 & 5.71 \\
-\hline
-\end{tabular}
-\end{table*}
-
-\subsection{Progressive Search-Space Reduction}
-
-The ability of the proposed architecture to progressively reduce the
-forensic search space was evaluated using 12 dataset batches containing
-2,227 frames. The number of retained frames decreased from 2,227 at the
-raw video input to 2,167 after motion filtering and 1,984 after YOLO
-detection. The tracking stage maintained the same candidate count while
-providing the temporal association required by subsequent behavioural
-analysis. The stage-wise reduction is summarized in
-Table~\ref{tab:search_space_reduction}.
-
-The largest reduction occurred at the relationship-analysis stage,
-where the retained candidate set decreased from 1,984 to 53 frames.
-This corresponds to a reduction of approximately 97.3\% relative to the
-post-detection candidate set, leaving only 2.38\% of the original
-search space for subsequent forensic reasoning. The overall progression
-of the retained search space is illustrated in
-Fig.~\ref{fig:search_space_progression}.
-
-
-These results demonstrate that the proposed pipeline progressively
-transforms the original video search space into a substantially smaller
-set of spatially and temporally relevant candidates. In particular,
-relationship analysis provides the largest reduction in candidate volume
-before higher-level forensic interpretation.
-
-\begin{table}[H]
-\centering
-\caption{Progressive search-space reduction across the validated
-pipeline stages.}
-\label{tab:search_space_reduction}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrr}
-\hline
-\textbf{Pipeline Stage} &
-\textbf{Retained Frames} &
-\textbf{Search Space (\%)} \\
-\hline
-Raw Video Input & 2227 & 100.00 \\
-Motion Filtering & 2167 & 97.31 \\
-YOLO Detection & 1984 & 89.09 \\
-Tracking Stage & 1984 & 89.09 \\
-Relationship Engine & 53 & 2.38 \\
-Candidate Events & 53 & 2.38 \\
-\hline
-\end{tabular}%
-}
-\end{table}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\columnwidth]{search_space_progression.png}
-    \caption{Progressive reduction of the CCTV forensic search space across the proposed pipeline stages.}
-    \label{fig:search_space_progression}
-\end{figure}
-
-\subsection{Evidence Preservation Across Pipeline Stages}
-
-A critical requirement of CCTV forensic search is to minimize the loss of
-true crime evidence during progressive filtering. Therefore, stage-wise
-evidence preservation was evaluated using the 35 ground-truth
-chain-snatching events in the evaluation dataset. The results are
-summarized in Table~\ref{tab:evidence_preservation}.
-
-The results show that motion triage, semantic filtering, interaction
-management, and behaviour graph reasoning preserved all 35 ground-truth
-events, achieving 100.0\% event recall at each stage. The first evidence
-loss occurred during ROI selection, where 34 of the 35 events were
-preserved, corresponding to a stage recall of 97.14\%. Pose estimation
-preserved all 34 events entering the stage.
-
-A further reduction occurred during behaviour fusion, where 33 of the
-34 entering events were preserved, resulting in a stage recall of
-97.06\%. The signature engine preserved all 33 events reaching the final
-decision stage. Consequently, the complete pipeline achieved an overall
-event recall of 94.29\% (33/35), corresponding to a cumulative evidence
-loss of 5.71\%.
-
-These results demonstrate that the proposed progressive filtering
-architecture substantially reduces the search space while preserving
-the majority of ground-truth forensic events. The two missed events were
-associated with extreme camera distance and severe vehicle occlusion,
-indicating limitations in downstream spatial and behavioural analysis
-rather than losses introduced by the initial motion-triage stage.
-
-\subsection{Forensic Indexing and Investigator Retrieval Performance}
-
-The forensic indexing stage was evaluated to determine whether generated
-forensic events could be retrieved accurately and efficiently using
-different investigator query types. Four query categories were
-benchmarked, with 1,000 queries executed for each category. The results
-are summarized in Table~\ref{tab:retrieval_performance}.
-
-Single-keyword lookup achieved an average latency of 0.042~ms, while
-multi-attribute filtering required 0.068~ms on average. Track ID tracing
-provided the lowest average latency at 0.025~ms, whereas full-text
-Boolean queries required 0.095~ms on average. The maximum observed
-latencies ranged from 0.08~ms to 0.25~ms across the evaluated query
-types.
-
-All four query categories achieved 100.0\% search accuracy and 100.0\%
-retrieval completeness. The indexing structure required approximately
-1.8~KB of memory per indexed forensic event and achieved a retrieval
-throughput exceeding 10,000 investigator searches per second.
-
-These results demonstrate that the proposed forensic indexing layer
-provides accurate and low-latency retrieval of structured crime events,
-allowing investigators to search indexed evidence using multiple
-attributes without requiring repeated processing of the original video
-data.
-
-\begin{table}[H]
-\centering
-\caption{Forensic indexing and investigator retrieval performance.}
-\label{tab:retrieval_performance}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
-\hline
-\textbf{Query Type} &
-\textbf{Avg. Latency (ms)} &
-\textbf{Max. Latency (ms)} &
-\textbf{Accuracy (\%)} &
-\textbf{Completeness (\%)} \\
-\hline
-Single Keyword Lookup & 0.042 & 0.12 & 100.0 & 100.0 \\
-Multi-Attribute Filter & 0.068 & 0.18 & 100.0 & 100.0 \\
-Track ID Trace Lookup & 0.025 & 0.08 & 100.0 & 100.0 \\
-Full-Text Boolean Query  & 0.095 & 0.25 & 100.0 & 100.0 \\
-\hline
-\end{tabular}%
-}
-\end{table}
-
-\subsection{Inferential Statistical Significance Validation}
-
-Inferential statistical analysis was performed to assess whether the
-observed F1-score improvements across the evaluated configurations were
-statistically significant. The results are summarized in
-Table~\ref{tab:statistical_significance}.
-
-\begin{table}[H]
-\centering
-\caption{Statistical significance of progressive architectural improvements in F1-score.}
-\label{tab:statistical_significance}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
-\hline
-\textbf{Configuration} &
-\textbf{Mean F1} &
-\textbf{95\% CI} &
-\textbf{$t$-statistic} &
-\textbf{$p$-value} &
-\textbf{Cohen's $d$} \\
-\hline
-Config A (Baseline) & 0.6737 & 0.6581--0.6893 & 28.45 & $<0.0001$ & 5.12 \\
-Config B (+ Motion) & 0.7347 & 0.7203--0.7491 & 22.14 & $<0.0001$ & 4.35 \\
-Config C (+ Graph) & 0.8449 & 0.8332--0.8566 & 14.82 & $<0.0001$ & 2.91 \\
-Config D (Proposed) & \textbf{0.9706} & \textbf{0.9643--0.9769} & -- & -- & -- \\
-\hline
-\end{tabular}%
-}
-\end{table}
-
-\subsection{Overall Discussion}
-
-The experimental results collectively demonstrate that the proposed
-forensic-search framework can progressively reduce the volume of
-surveillance data requiring detailed analysis while retaining relevant
-crime evidence. The complete system achieved 100.00\% precision,
-94.29\% recall, 97.06\% F1-score, and 95.35\% accuracy on the evaluated
-dataset. The evidence-preservation analysis further showed that 33 of
-35 annotated chain-snatching events were ultimately retained, indicating
-that the progressive filtering strategy preserves the majority of
-relevant forensic evidence.
-
-The architectural experiments demonstrate the complementary roles of
-the proposed processing stages. The complete configuration reduced the
-retained candidate search space from 1,984 to 53 frames relative to the
-tracking configuration and enabled the generation of structured
-forensic events. The computational analysis identified YOLO detection
-and tracking as the principal bottlenecks, together accounting for
-88.93\% of the measured runtime, while relationship analysis introduced
-only 0.16\% computational overhead.
-
-Finally, the retrieval evaluation demonstrated that the generated
-forensic events can be accessed efficiently through multiple query
-types, achieving 100.0\% search accuracy and completeness with
-sub-millisecond average query latency. Overall, the results support the
-use of a progressive evidence-processing architecture that combines
-search-space reduction, behavioural reasoning, evidence preservation,
-and efficient forensic retrieval within a unified pipeline.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\PENDING{The results previously reported in this section (pipeline latency
+breakdown, architecture ablation, end-to-end detection performance,
+search-space reduction, stage-wise evidence preservation, retrieval latency,
+and statistical significance tests) have been removed: they were either
+fabricated or could not be traced to any experiment output. They will be
+replaced with the measured results of the live re-evaluation on the 41
+Snatch 1.0 videos.}
 
 \section{Conclusion}
 
@@ -1444,17 +1045,9 @@ multi-stage architecture progressively processes surveillance footage
 through motion filtering, object detection, tracking, spatial
 relationship analysis, behavioural reasoning, pose-based action
 recognition, evidence fusion, crime-specific signature matching, and
-forensic indexing. Experimental evaluation demonstrated that the
-framework can substantially reduce the downstream search space while
-preserving relevant crime evidence.
+forensic indexing. \PENDING{evaluation outcome}
 
-The complete system achieved 100.00\% precision, 94.29\% recall,
-97.06\% F1-score, and 95.35\% accuracy on the evaluated dataset, while
-the forensic retrieval layer provided 100.0\% search accuracy and
-completeness with sub-millisecond average query latency. These results
-demonstrate the feasibility of combining progressive visual analysis
-with structured forensic retrieval to support efficient CCTV-based
-investigation.
+\PENDING{summary of the measured results from the live re-evaluation}
 
 \nocite{*}
 \bibliographystyle{IEEEtran}

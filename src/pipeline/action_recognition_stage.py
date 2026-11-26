@@ -40,9 +40,12 @@ class ActionRecognitionStage(Stage):
         output_csv_path: str | None = None,
         output_report_path: str | None = None,
         export_previews_dir: str | None = None,
+        recognizer_kwargs: dict | None = None,
     ) -> None:
         self.backend_name = backend_name
-        self.recognizer = ActionRecognizerFactory.create(backend_name=backend_name)
+        # recognizer_kwargs lets evaluation pass e.g. a cross-validation fold
+        # checkpoint: {"weights_path": "models/stgcn_cv/fold2.pth"}.
+        self.recognizer = ActionRecognizerFactory.create(backend_name=backend_name, **(recognizer_kwargs or {}))
         self.post_processor = ActionPostProcessor(min_confidence=min_confidence)
         self.visualizer = ActionOverlayVisualizer()
         self.logger = ActionLogger()

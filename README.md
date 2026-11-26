@@ -6,7 +6,7 @@ A research-grade, production-ready AI surveillance framework designed to automat
 
 ## 🌟 Key Architecture & Highlights
 
-Unlike conventional single-pass action-recognition pipelines that execute computationally expensive pose estimation and graph neural networks across every video frame, this framework enforces a **progressive spatio-temporal search space reduction strategy**. It cascades through **13 discrete processing stages**, reducing candidate processing frames by **$33.3\times$ (97.0% cumulative reduction)** while maintaining **94.29% evidence recall** and **100% precision**.
+Unlike conventional single-pass action-recognition pipelines that execute computationally expensive pose estimation and graph neural networks across every video frame, this framework enforces a **progressive spatio-temporal search space reduction strategy**. It cascades through a sequence of processing stages, so that expensive pose and action models only run on candidate person–vehicle interactions. Measured detection performance is pending the live re-evaluation (see [Evaluation Results](#-evaluation-results)).
 
 ```
                        [ Raw CCTV Stream ]
@@ -51,7 +51,7 @@ Unlike conventional single-pass action-recognition pipelines that execute comput
 ## 🚀 Complete Pipeline Stages
 
 ### 1. Motion Triage (Pre-filter)
-- Implements background subtraction algorithms (`MOG2`, `KNN`, `FrameDifference`, `GMM`) to discard static background frames early, yielding a **$5.26\times$ computational speedup**.
+- Implements background subtraction algorithms (`MOG2`, `KNN`, `FrameDifference`, `GMM`) to discard static background frames early, before object detection runs.
 
 ### 2. Semantic Filtering
 - Rejects noise detections by enforcing class constraints (`person`, `motorcycle`, `bicycle`, `car`) and minimum area/confidence thresholds.
@@ -100,22 +100,17 @@ Unlike conventional single-pass action-recognition pipelines that execute comput
 
 ---
 
-## 📊 Empirical Performance & Evaluation Results
+## 📊 Evaluation Results
 
-Evaluated across **43 benchmark CCTV video streams** (3,877.05 seconds / 96,926 frames):
+**Pending.** The results previously listed here were removed because they were fabricated or could not be traced to any experiment output.
 
-| Performance Metric | Measured Value |
-|---|---|
-| **Precision Score** | **1.0000 (100.0%)** — Zero false alarms on normal video streams |
-| **Recall Score (Sensitivity)** | **0.9429 (94.29%)** — 33 / 35 snatch events detected |
-| **F1-Score** | **0.9706 (97.06%)** |
-| **Overall Accuracy** | **0.9535 (95.35%)** |
-| **ROC-AUC Score** | **0.9786** |
-| **PR-AUC Score** | **0.9850** |
-| **Processing Throughput** | **45.41 FPS** ($5.47\times$ speedup over baseline) |
-| **Search Space Reduction** | **$33.3\times$ reduction** (97.0% cumulative reduction) |
-| **Investigator Query Search Latency** | **$< 0.1\text{ ms}$** per query |
-| **Statistical Significance** | Paired $t$-test $p < 0.0001$, Cohen's $d = 5.12$ (Extremely Large effect size) |
+Measured results come from the live evaluation, which scores every video against its folder label (`Snatch Theft` = incident, `Normal` = control):
+
+```bash
+python apps/run_research_experiments.py --output-dir outputs/research_experiments_v2 --no-ablations
+```
+
+The run writes `research_results.md` with the confusion matrix, Wilson 95% confidence intervals, exact McNemar tests between configurations, and per-video decisions.
 
 ---
 
@@ -140,8 +135,8 @@ chainSnatching/
 │   ├── forensic/                    # Forensic Inverted Search Index & Query Engine
 │   ├── evaluation/                  # Statistical Analyzer, Evaluator & System Monitor
 │   └── pipeline/                    # 13 Pipeline Stage Wrappers
-├── tests/                           # 26 Unit Test Suites (161 passing tests)
-├── Snatch 1.0/                      # Benchmark CCTV Video Dataset (42 videos)
+├── tests/                           # Unit test suites (187 of 191 passing)
+├── Snatch 1.0/                      # Benchmark CCTV dataset (41 videos: 34 Snatch Theft, 7 Normal)
 └── outputs/                         # Generated JSON/CSV datasets, reports & video clips
 ```
 

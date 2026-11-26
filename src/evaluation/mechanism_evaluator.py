@@ -29,6 +29,7 @@ from src.motion import (
     GMMDetector
 )
 from src.detection.detector import Detector
+from src.evaluation.dataset_labels import folder_label
 from src.pipeline.tracking_stage import TrackingStage
 from src.pipeline.relationship_stage import RelationshipStage
 from src.core.models.frame_context import FrameContext
@@ -84,8 +85,8 @@ class MotionMechanismEvaluator:
 
         for v_idx, v_path in enumerate(self.video_paths, start=1):
             v_name = os.path.basename(v_path)
-            is_incident = "Snatch Theft" in v_path or "snatch" in v_name.lower()
-            category = "Incident" if is_incident else "Normal"
+            label = folder_label(v_path)  # folder-based only; None = unlabelled
+            category = {1: "Incident", 0: "Normal"}.get(label, "Unlabelled")
 
             cap = cv2.VideoCapture(v_path)
             if not cap.isOpened():

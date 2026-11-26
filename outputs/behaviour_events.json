@@ -1,42 +1,418 @@
 {
   "events": [
     {
-      "event_id": "EVT-0387",
-      "event_type": "SUSPICIOUS_ENCOUNTER",
+      "event_id": "EVT-0717",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9217,
+      "start_frame": 40,
+      "end_frame": 92,
+      "duration_frames": 13,
+      "duration_seconds": 0.52,
+      "participants": {
+        "person_track_id": 12,
+        "vehicle_track_id": 9
+      },
+      "interaction_id": "INT-0006",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 8.3717,
+        "person_max_speed": 13.0,
+        "vehicle_avg_speed": 13.7567,
+        "vehicle_max_speed": 40.1622,
+        "peak_relative_velocity": 6.6545,
+        "avg_relative_velocity": 1.188,
+        "peak_relative_acceleration": 11.2791,
+        "final_relative_velocity": 6.6545,
+        "final_relative_acceleration": 11.2791
+      },
+      "spatial_evidence": {
+        "min_distance": 140.1856,
+        "max_distance": 147.2175,
+        "avg_distance": 144.2283,
+        "final_distance": 146.84,
+        "distance_samples": 5
+      },
+      "explanation": "vehicle (Track 9) rapidly separated from pedestrian (Track 12) after 0.5 seconds, accelerating by 11.3 px/frame\u00b2 up to relative speed 6.7 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-0931",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.96,
+      "start_frame": 30,
+      "end_frame": 105,
+      "duration_frames": 36,
+      "duration_seconds": 1.44,
+      "participants": {
+        "person_track_id": 6,
+        "vehicle_track_id": 11
+      },
+      "interaction_id": "INT-0004",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.6505,
+        "person_max_speed": 26.1725,
+        "vehicle_avg_speed": 0.8419,
+        "vehicle_max_speed": 3.0,
+        "peak_relative_velocity": 17.7968,
+        "avg_relative_velocity": 0.0838,
+        "peak_relative_acceleration": 31.235,
+        "final_relative_velocity": -1.3976,
+        "final_relative_acceleration": -2.3925
+      },
+      "spatial_evidence": {
+        "min_distance": 60.4401,
+        "max_distance": 80.2122,
+        "avg_distance": 75.3816,
+        "final_distance": 78.0064,
+        "distance_samples": 36
+      },
+      "explanation": "vehicle (Track 11) rapidly separated from pedestrian (Track 6) after 1.4 seconds, accelerating by 31.2 px/frame\u00b2 up to relative speed 17.8 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-1490",
+      "event_type": "RAPID_ESCAPE",
       "confidence": 1.0,
-      "start_frame": 119,
-      "end_frame": 223,
-      "duration_frames": 56,
-      "duration_seconds": 1.869,
+      "start_frame": 36,
+      "end_frame": 140,
+      "duration_frames": 65,
+      "duration_seconds": 2.6,
       "participants": {
         "person_track_id": 1,
-        "vehicle_track_id": 3
+        "vehicle_track_id": 10
+      },
+      "interaction_id": "INT-0005",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.585,
+        "person_max_speed": 19.0,
+        "vehicle_avg_speed": 1.5512,
+        "vehicle_max_speed": 5.099,
+        "peak_relative_velocity": 11.6187,
+        "avg_relative_velocity": -0.0633,
+        "peak_relative_acceleration": 14.74,
+        "final_relative_velocity": 3.5375,
+        "final_relative_acceleration": -0.1522
+      },
+      "spatial_evidence": {
+        "min_distance": 82.801,
+        "max_distance": 149.2816,
+        "avg_distance": 111.5081,
+        "final_distance": 145.2309,
+        "distance_samples": 65
+      },
+      "explanation": "vehicle (Track 10) rapidly separated from pedestrian (Track 1) after 2.6 seconds, accelerating by 14.7 px/frame\u00b2 up to relative speed 11.6 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-1562",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9088,
+      "start_frame": 73,
+      "end_frame": 144,
+      "duration_frames": 32,
+      "duration_seconds": 1.28,
+      "participants": {
+        "person_track_id": 1,
+        "vehicle_track_id": 14
+      },
+      "interaction_id": "INT-0009",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.7176,
+        "person_max_speed": 15.1327,
+        "vehicle_avg_speed": 1.4898,
+        "vehicle_max_speed": 6.0828,
+        "peak_relative_velocity": 5.3065,
+        "avg_relative_velocity": 0.0301,
+        "peak_relative_acceleration": 4.1568,
+        "final_relative_velocity": 0.3965,
+        "final_relative_acceleration": -1.9606
+      },
+      "spatial_evidence": {
+        "min_distance": 125.3994,
+        "max_distance": 149.0034,
+        "avg_distance": 134.5331,
+        "final_distance": 149.0034,
+        "distance_samples": 32
+      },
+      "explanation": "vehicle (Track 14) rapidly separated from pedestrian (Track 1) after 1.3 seconds, accelerating by 4.2 px/frame\u00b2 up to relative speed 5.3 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-1807",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.99,
+      "start_frame": 68,
+      "end_frame": 161,
+      "duration_frames": 54,
+      "duration_seconds": 2.16,
+      "participants": {
+        "person_track_id": 11,
+        "vehicle_track_id": 6
+      },
+      "interaction_id": "INT-0008",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.021,
+        "person_max_speed": 6.0828,
+        "vehicle_avg_speed": 3.4952,
+        "vehicle_max_speed": 32.0,
+        "peak_relative_velocity": 18.427,
+        "avg_relative_velocity": 0.3786,
+        "peak_relative_acceleration": 18.1758,
+        "final_relative_velocity": -0.359,
+        "final_relative_acceleration": 0.7695
+      },
+      "spatial_evidence": {
+        "min_distance": 48.5489,
+        "max_distance": 81.3941,
+        "avg_distance": 73.6042,
+        "final_distance": 70.859,
+        "distance_samples": 46
+      },
+      "explanation": "vehicle (Track 6) rapidly separated from pedestrian (Track 11) after 2.2 seconds, accelerating by 18.2 px/frame\u00b2 up to relative speed 18.4 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-1874",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.85,
+      "start_frame": 25,
+      "end_frame": 167,
+      "duration_frames": 103,
+      "duration_seconds": 4.12,
+      "participants": {
+        "person_track_id": 3,
+        "vehicle_track_id": 10
       },
       "interaction_id": "INT-0003",
       "supporting_sequence": [
-        "APPROACHING",
-        "RAPID_ACCELERATION",
-        "CLOSE_INTERACTION"
+        "FOLLOWING",
+        "PARALLEL_MOTION"
       ],
       "motion_evidence": {
-        "person_avg_speed": 1.3656,
-        "person_max_speed": 8.0623,
-        "vehicle_avg_speed": 3.712,
-        "vehicle_max_speed": 21.587,
-        "peak_relative_velocity": 17.9216,
-        "avg_relative_velocity": -1.3881,
-        "peak_relative_acceleration": 18.554,
-        "final_relative_velocity": -1.7228,
-        "final_relative_acceleration": -4.4163
+        "person_avg_speed": 0.5126,
+        "person_max_speed": 2.0,
+        "vehicle_avg_speed": 1.4623,
+        "vehicle_max_speed": 5.099,
+        "peak_relative_velocity": 4.4106,
+        "avg_relative_velocity": 0.0347,
+        "peak_relative_acceleration": 6.1185,
+        "final_relative_velocity": -0.0676,
+        "final_relative_acceleration": 1.425
       },
       "spatial_evidence": {
-        "min_distance": 36.0139,
-        "max_distance": 128.1405,
-        "avg_distance": 70.6122,
-        "final_distance": 54.5711,
-        "distance_samples": 54
+        "min_distance": 141.598,
+        "max_distance": 149.5761,
+        "avg_distance": 147.1552,
+        "final_distance": 147.9223,
+        "distance_samples": 59
       },
-      "explanation": "vehicle (Track 3) approached pedestrian (Track 1) for 1.9 seconds, remained within 36 pixels, accelerated by 18.6 px/frame\u00b2, and rapidly separated.",
+      "explanation": "vehicle (Track 10) followed pedestrian (Track 3) trajectory for 4.1 seconds with an average distance of 147 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-2305",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9567,
+      "start_frame": 123,
+      "end_frame": 196,
+      "duration_frames": 34,
+      "duration_seconds": 1.36,
+      "participants": {
+        "person_track_id": 6,
+        "vehicle_track_id": 11
+      },
+      "interaction_id": "INT-0010",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.5671,
+        "person_max_speed": 10.198,
+        "vehicle_avg_speed": 1.2154,
+        "vehicle_max_speed": 9.4868,
+        "peak_relative_velocity": 11.0772,
+        "avg_relative_velocity": 0.8671,
+        "peak_relative_acceleration": 12.2894,
+        "final_relative_velocity": 1.8882,
+        "final_relative_acceleration": 2.724
+      },
+      "spatial_evidence": {
+        "min_distance": 71.0634,
+        "max_distance": 115.3516,
+        "avg_distance": 92.2803,
+        "final_distance": 103.1601,
+        "distance_samples": 34
+      },
+      "explanation": "vehicle (Track 11) rapidly separated from pedestrian (Track 6) after 1.4 seconds, accelerating by 12.3 px/frame\u00b2 up to relative speed 11.1 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-2307",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.805,
+      "start_frame": 124,
+      "end_frame": 196,
+      "duration_frames": 33,
+      "duration_seconds": 1.32,
+      "participants": {
+        "person_track_id": 6,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0012",
+      "supporting_sequence": [
+        "PARALLEL_MOTION",
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.5771,
+        "person_max_speed": 10.198,
+        "vehicle_avg_speed": 0.3762,
+        "vehicle_max_speed": 1.4142,
+        "peak_relative_velocity": 9.9911,
+        "avg_relative_velocity": -1.0629,
+        "peak_relative_acceleration": 10.8801,
+        "final_relative_velocity": 0.5498,
+        "final_relative_acceleration": 1.0198
+      },
+      "spatial_evidence": {
+        "min_distance": 85.6154,
+        "max_distance": 127.9531,
+        "avg_distance": 107.592,
+        "final_distance": 93.9415,
+        "distance_samples": 33
+      },
+      "explanation": "vehicle (Track 17) followed pedestrian (Track 6) trajectory for 1.3 seconds with an average distance of 108 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-2794",
+      "event_type": "SUSPICIOUS_ENCOUNTER",
+      "confidence": 0.9972,
+      "start_frame": 167,
+      "end_frame": 228,
+      "duration_frames": 22,
+      "duration_seconds": 0.88,
+      "participants": {
+        "person_track_id": 11,
+        "vehicle_track_id": 6
+      },
+      "interaction_id": "INT-0015",
+      "supporting_sequence": [
+        "APPROACHING",
+        "CLOSE_INTERACTION",
+        "RAPID_ACCELERATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.5835,
+        "person_max_speed": 22.0227,
+        "vehicle_avg_speed": 2.7186,
+        "vehicle_max_speed": 13.3417,
+        "peak_relative_velocity": 22.8215,
+        "avg_relative_velocity": -4.6741,
+        "peak_relative_acceleration": 33.1263,
+        "final_relative_velocity": -14.3159,
+        "final_relative_acceleration": -0.3656
+      },
+      "spatial_evidence": {
+        "min_distance": 31.5753,
+        "max_distance": 89.627,
+        "avg_distance": 72.7673,
+        "final_distance": 31.5753,
+        "distance_samples": 13
+      },
+      "explanation": "vehicle (Track 6) approached pedestrian (Track 11) for 0.9 seconds, remained within 32 pixels, accelerated by 33.1 px/frame\u00b2, and rapidly separated.",
       "is_tentative": false,
       "metadata": {
         "rule_event_type": "SUSPICIOUS_ENCOUNTER",
@@ -50,41 +426,86 @@
       }
     },
     {
-      "event_id": "EVT-0407",
-      "event_type": "RAPID_ESCAPE",
-      "confidence": 0.9133,
-      "start_frame": 176,
-      "end_frame": 232,
-      "duration_frames": 8,
-      "duration_seconds": 0.267,
+      "event_id": "EVT-2896",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.7033,
+      "start_frame": 162,
+      "end_frame": 233,
+      "duration_frames": 32,
+      "duration_seconds": 1.28,
       "participants": {
-        "person_track_id": 3,
-        "vehicle_track_id": 1
+        "person_track_id": 16,
+        "vehicle_track_id": 12
       },
-      "interaction_id": "INT-0004",
+      "interaction_id": "INT-0013",
+      "supporting_sequence": [
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 6.6375,
+        "person_max_speed": 12.0416,
+        "vehicle_avg_speed": 4.9355,
+        "vehicle_max_speed": 19.2094,
+        "peak_relative_velocity": 15.2325,
+        "avg_relative_velocity": -2.4289,
+        "peak_relative_acceleration": 14.9054,
+        "final_relative_velocity": -6.362,
+        "final_relative_acceleration": -6.6611
+      },
+      "spatial_evidence": {
+        "min_distance": 90.7359,
+        "max_distance": 149.0302,
+        "avg_distance": 111.4364,
+        "final_distance": 90.7359,
+        "distance_samples": 25
+      },
+      "explanation": "vehicle (Track 12) followed pedestrian (Track 16) trajectory for 1.3 seconds with an average distance of 111 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-3550",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9117,
+      "start_frame": 214,
+      "end_frame": 263,
+      "duration_frames": 10,
+      "duration_seconds": 0.4,
+      "participants": {
+        "person_track_id": 16,
+        "vehicle_track_id": 27
+      },
+      "interaction_id": "INT-0021",
       "supporting_sequence": [
         "RAPID_ACCELERATION",
         "RAPID_SEPARATION"
       ],
       "motion_evidence": {
-        "person_avg_speed": 1.2472,
-        "person_max_speed": 2.2361,
-        "vehicle_avg_speed": 8.7528,
-        "vehicle_max_speed": 13.9284,
-        "peak_relative_velocity": 15.6108,
-        "avg_relative_velocity": 0.0578,
-        "peak_relative_acceleration": 25.5301,
-        "final_relative_velocity": 2.4102,
-        "final_relative_acceleration": -7.5091
+        "person_avg_speed": 9.5134,
+        "person_max_speed": 19.0263,
+        "vehicle_avg_speed": 3.0624,
+        "vehicle_max_speed": 5.831,
+        "peak_relative_velocity": 12.1286,
+        "avg_relative_velocity": 4.5302,
+        "peak_relative_acceleration": 7.1299,
+        "final_relative_velocity": 9.4332,
+        "final_relative_acceleration": -0.5663
       },
       "spatial_evidence": {
-        "min_distance": 50.4876,
-        "max_distance": 66.0984,
-        "avg_distance": 60.4792,
-        "final_distance": 62.8172,
-        "distance_samples": 5
+        "min_distance": 106.1037,
+        "max_distance": 149.7899,
+        "avg_distance": 119.2942,
+        "final_distance": 149.7899,
+        "distance_samples": 10
       },
-      "explanation": "vehicle (Track 1) rapidly separated from pedestrian (Track 3) after 0.3 seconds, accelerating by 25.5 px/frame\u00b2 up to relative speed 15.6 px/frame.",
+      "explanation": "vehicle (Track 27) rapidly separated from pedestrian (Track 16) after 0.4 seconds, accelerating by 7.1 px/frame\u00b2 up to relative speed 12.1 px/frame.",
       "is_tentative": false,
       "metadata": {
         "rule_event_type": "RAPID_ESCAPE",
@@ -97,16 +518,157 @@
       }
     },
     {
-      "event_id": "EVT-0864",
+      "event_id": "EVT-3750",
       "event_type": "RAPID_ESCAPE",
-      "confidence": 0.9083,
-      "start_frame": 340,
-      "end_frame": 386,
-      "duration_frames": 5,
-      "duration_seconds": 0.167,
+      "confidence": 1.0,
+      "start_frame": 1,
+      "end_frame": 270,
+      "duration_frames": 230,
+      "duration_seconds": 9.2,
       "participants": {
-        "person_track_id": 10000,
-        "vehicle_track_id": 10003
+        "person_track_id": 3,
+        "vehicle_track_id": 6
+      },
+      "interaction_id": "INT-0001",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 0.5486,
+        "person_max_speed": 5.6569,
+        "vehicle_avg_speed": 2.4934,
+        "vehicle_max_speed": 24.0208,
+        "peak_relative_velocity": 9.991,
+        "avg_relative_velocity": 0.0245,
+        "peak_relative_acceleration": 10.769,
+        "final_relative_velocity": 4.9985,
+        "final_relative_acceleration": -1.1631
+      },
+      "spatial_evidence": {
+        "min_distance": 101.2423,
+        "max_distance": 149.8433,
+        "avg_distance": 133.7539,
+        "final_distance": 149.8433,
+        "distance_samples": 158
+      },
+      "explanation": "vehicle (Track 6) rapidly separated from pedestrian (Track 3) after 9.2 seconds, accelerating by 10.8 px/frame\u00b2 up to relative speed 10.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-4293",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9667,
+      "start_frame": 210,
+      "end_frame": 289,
+      "duration_frames": 40,
+      "duration_seconds": 1.6,
+      "participants": {
+        "person_track_id": 16,
+        "vehicle_track_id": 8
+      },
+      "interaction_id": "INT-0020",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 9.3445,
+        "person_max_speed": 28.1603,
+        "vehicle_avg_speed": 3.4917,
+        "vehicle_max_speed": 19.3132,
+        "peak_relative_velocity": 39.0771,
+        "avg_relative_velocity": 0.68,
+        "peak_relative_acceleration": 39.9676,
+        "final_relative_velocity": -0.4405,
+        "final_relative_acceleration": -4.963
+      },
+      "spatial_evidence": {
+        "min_distance": 92.9139,
+        "max_distance": 146.6492,
+        "avg_distance": 125.9206,
+        "final_distance": 146.2088,
+        "distance_samples": 21
+      },
+      "explanation": "vehicle (Track 8) rapidly separated from pedestrian (Track 16) after 1.6 seconds, accelerating by 40.0 px/frame\u00b2 up to relative speed 39.1 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-4621",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.8183,
+      "start_frame": 222,
+      "end_frame": 302,
+      "duration_frames": 41,
+      "duration_seconds": 1.64,
+      "participants": {
+        "person_track_id": 27,
+        "vehicle_track_id": 8
+      },
+      "interaction_id": "INT-0023",
+      "supporting_sequence": [
+        "FOLLOWING",
+        "PARALLEL_MOTION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.5519,
+        "person_max_speed": 6.4031,
+        "vehicle_avg_speed": 3.6828,
+        "vehicle_max_speed": 19.3132,
+        "peak_relative_velocity": 29.9677,
+        "avg_relative_velocity": -1.8304,
+        "peak_relative_acceleration": 33.0038,
+        "final_relative_velocity": -9.0201,
+        "final_relative_acceleration": -10.0198
+      },
+      "spatial_evidence": {
+        "min_distance": 107.0187,
+        "max_distance": 145.1241,
+        "avg_distance": 122.3524,
+        "final_distance": 107.0187,
+        "distance_samples": 20
+      },
+      "explanation": "vehicle (Track 8) followed pedestrian (Track 27) trajectory for 1.6 seconds with an average distance of 122 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-4807",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 59,
+      "end_frame": 310,
+      "duration_frames": 212,
+      "duration_seconds": 8.48,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 14
       },
       "interaction_id": "INT-0007",
       "supporting_sequence": [
@@ -114,24 +676,24 @@
         "RAPID_SEPARATION"
       ],
       "motion_evidence": {
-        "person_avg_speed": 23.1665,
-        "person_max_speed": 46.8722,
-        "vehicle_avg_speed": 20.9307,
-        "vehicle_max_speed": 40.5216,
-        "peak_relative_velocity": 8.3224,
-        "avg_relative_velocity": 4.0929,
-        "peak_relative_acceleration": 8.4589,
-        "final_relative_velocity": 8.3224,
-        "final_relative_acceleration": 8.4589
+        "person_avg_speed": 1.6377,
+        "person_max_speed": 11.0,
+        "vehicle_avg_speed": 2.4341,
+        "vehicle_max_speed": 19.0263,
+        "peak_relative_velocity": 15.8982,
+        "avg_relative_velocity": 0.2046,
+        "peak_relative_acceleration": 22.2764,
+        "final_relative_velocity": -0.3755,
+        "final_relative_acceleration": 0.3928
       },
       "spatial_evidence": {
-        "min_distance": 18.2483,
-        "max_distance": 26.5707,
-        "avg_distance": 21.0679,
-        "final_distance": 26.5707,
-        "distance_samples": 3
+        "min_distance": 98.2904,
+        "max_distance": 148.7716,
+        "avg_distance": 113.3057,
+        "final_distance": 147.6279,
+        "distance_samples": 207
       },
-      "explanation": "vehicle (Track 10003) rapidly separated from pedestrian (Track 10000) after 0.2 seconds, accelerating by 8.5 px/frame\u00b2 up to relative speed 8.3 px/frame.",
+      "explanation": "vehicle (Track 14) rapidly separated from pedestrian (Track 10) after 8.5 seconds, accelerating by 22.3 px/frame\u00b2 up to relative speed 15.9 px/frame.",
       "is_tentative": false,
       "metadata": {
         "rule_event_type": "RAPID_ESCAPE",
@@ -144,272 +706,88 @@
       }
     },
     {
-      "event_id": "EVT-0865",
-      "event_type": "CLOSE_ENCOUNTER",
-      "confidence": 0.7246,
-      "start_frame": 340,
-      "end_frame": 386,
-      "duration_frames": 5,
-      "duration_seconds": 0.167,
+      "event_id": "EVT-4893",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.795,
+      "start_frame": 248,
+      "end_frame": 314,
+      "duration_frames": 27,
+      "duration_seconds": 1.08,
       "participants": {
-        "person_track_id": 10001,
-        "vehicle_track_id": 10003
+        "person_track_id": 24,
+        "vehicle_track_id": 27
       },
-      "interaction_id": "INT-0009",
+      "interaction_id": "INT-0026",
       "supporting_sequence": [
-        "CLOSE_INTERACTION"
+        "FOLLOWING",
+        "PARALLEL_MOTION"
       ],
       "motion_evidence": {
-        "person_avg_speed": 53.8875,
-        "person_max_speed": 123.1787,
-        "vehicle_avg_speed": 20.9307,
-        "vehicle_max_speed": 40.5216,
-        "peak_relative_velocity": 2.4231,
-        "avg_relative_velocity": 1.4192,
-        "peak_relative_acceleration": 2.0079,
-        "final_relative_velocity": 0.4152,
-        "final_relative_acceleration": -2.0079
+        "person_avg_speed": 4.0516,
+        "person_max_speed": 9.0,
+        "vehicle_avg_speed": 2.5613,
+        "vehicle_max_speed": 9.2195,
+        "peak_relative_velocity": 6.5913,
+        "avg_relative_velocity": -1.4702,
+        "peak_relative_acceleration": 7.2971,
+        "final_relative_velocity": -0.4762,
+        "final_relative_acceleration": 2.666
       },
       "spatial_evidence": {
-        "min_distance": 20.2485,
-        "max_distance": 23.0868,
-        "avg_distance": 22.0023,
-        "final_distance": 23.0868,
-        "distance_samples": 3
+        "min_distance": 113.1592,
+        "max_distance": 149.9133,
+        "avg_distance": 128.9807,
+        "final_distance": 113.1592,
+        "distance_samples": 26
       },
-      "explanation": "vehicle (Track 10003) encountered pedestrian (Track 10001) for 0.2 seconds, closing to a minimum distance of 20 pixels.",
+      "explanation": "vehicle (Track 27) followed pedestrian (Track 24) trajectory for 1.1 seconds with an average distance of 129 pixels.",
       "is_tentative": false,
       "metadata": {
-        "rule_event_type": "CLOSE_ENCOUNTER",
-        "rule_priority": 3,
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
         "matched_primitives": [
-          "CLOSE_INTERACTION"
+          "FOLLOWING",
+          "PARALLEL_MOTION"
         ],
-        "rule_description": "Significant proximity event where the vehicle and pedestrian come within a tight distance threshold."
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
       }
     },
     {
-      "event_id": "EVT-0867",
-      "event_type": "RAPID_ESCAPE",
-      "confidence": 0.9083,
-      "start_frame": 340,
-      "end_frame": 386,
-      "duration_frames": 5,
-      "duration_seconds": 0.167,
-      "participants": {
-        "person_track_id": 10002,
-        "vehicle_track_id": 10003
-      },
-      "interaction_id": "INT-0010",
-      "supporting_sequence": [
-        "RAPID_ACCELERATION",
-        "RAPID_SEPARATION"
-      ],
-      "motion_evidence": {
-        "person_avg_speed": 63.2632,
-        "person_max_speed": 123.3288,
-        "vehicle_avg_speed": 20.9307,
-        "vehicle_max_speed": 40.5216,
-        "peak_relative_velocity": 16.2762,
-        "avg_relative_velocity": -4.8991,
-        "peak_relative_acceleration": 22.7541,
-        "final_relative_velocity": -16.2762,
-        "final_relative_acceleration": -22.7541
-      },
-      "spatial_evidence": {
-        "min_distance": 20.6155,
-        "max_distance": 36.8917,
-        "avg_distance": 29.307,
-        "final_distance": 20.6155,
-        "distance_samples": 3
-      },
-      "explanation": "vehicle (Track 10003) rapidly separated from pedestrian (Track 10002) after 0.2 seconds, accelerating by 22.8 px/frame\u00b2 up to relative speed 16.3 px/frame.",
-      "is_tentative": false,
-      "metadata": {
-        "rule_event_type": "RAPID_ESCAPE",
-        "rule_priority": 6,
-        "matched_primitives": [
-          "RAPID_ACCELERATION",
-          "RAPID_SEPARATION"
-        ],
-        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
-      }
-    },
-    {
-      "event_id": "EVT-0875",
-      "event_type": "CLOSE_ENCOUNTER",
-      "confidence": 0.7619,
-      "start_frame": 311,
-      "end_frame": 387,
-      "duration_frames": 35,
-      "duration_seconds": 1.168,
-      "participants": {
-        "person_track_id": 10000,
-        "vehicle_track_id": 10001
-      },
-      "interaction_id": "INT-0005",
-      "supporting_sequence": [
-        "CLOSE_INTERACTION"
-      ],
-      "motion_evidence": {
-        "person_avg_speed": 38.2772,
-        "person_max_speed": 141.6616,
-        "vehicle_avg_speed": 34.0922,
-        "vehicle_max_speed": 123.1787,
-        "peak_relative_velocity": 105.2785,
-        "avg_relative_velocity": -16.7782,
-        "peak_relative_acceleration": 112.7629,
-        "final_relative_velocity": 0.0,
-        "final_relative_acceleration": -13.3974
-      },
-      "spatial_evidence": {
-        "min_distance": 27.8568,
-        "max_distance": 133.1353,
-        "avg_distance": 55.1115,
-        "final_distance": 49.2443,
-        "distance_samples": 6
-      },
-      "explanation": "vehicle (Track 10001) encountered pedestrian (Track 10000) for 1.2 seconds, closing to a minimum distance of 28 pixels.",
-      "is_tentative": false,
-      "metadata": {
-        "rule_event_type": "CLOSE_ENCOUNTER",
-        "rule_priority": 3,
-        "matched_primitives": [
-          "CLOSE_INTERACTION"
-        ],
-        "rule_description": "Significant proximity event where the vehicle and pedestrian come within a tight distance threshold."
-      }
-    },
-    {
-      "event_id": "EVT-0877",
-      "event_type": "RAPID_ESCAPE",
-      "confidence": 0.91,
-      "start_frame": 340,
-      "end_frame": 387,
-      "duration_frames": 6,
-      "duration_seconds": 0.2,
-      "participants": {
-        "person_track_id": 10000,
-        "vehicle_track_id": 10002
-      },
-      "interaction_id": "INT-0006",
-      "supporting_sequence": [
-        "RAPID_ACCELERATION",
-        "RAPID_SEPARATION"
-      ],
-      "motion_evidence": {
-        "person_avg_speed": 17.6004,
-        "person_max_speed": 46.8722,
-        "vehicle_avg_speed": 49.481,
-        "vehicle_max_speed": 123.3288,
-        "peak_relative_velocity": 45.4621,
-        "avg_relative_velocity": -2.7601,
-        "peak_relative_acceleration": 80.8349,
-        "final_relative_velocity": 21.4537,
-        "final_relative_acceleration": 66.9157
-      },
-      "spatial_evidence": {
-        "min_distance": 6.4031,
-        "max_distance": 51.8652,
-        "avg_distance": 28.303,
-        "final_distance": 27.8568,
-        "distance_samples": 5
-      },
-      "explanation": "vehicle (Track 10002) rapidly separated from pedestrian (Track 10000) after 0.2 seconds, accelerating by 80.8 px/frame\u00b2 up to relative speed 45.5 px/frame.",
-      "is_tentative": false,
-      "metadata": {
-        "rule_event_type": "RAPID_ESCAPE",
-        "rule_priority": 6,
-        "matched_primitives": [
-          "RAPID_ACCELERATION",
-          "RAPID_SEPARATION"
-        ],
-        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
-      }
-    },
-    {
-      "event_id": "EVT-0879",
-      "event_type": "RAPID_ESCAPE",
-      "confidence": 0.91,
-      "start_frame": 340,
-      "end_frame": 387,
-      "duration_frames": 6,
-      "duration_seconds": 0.2,
-      "participants": {
-        "person_track_id": 10001,
-        "vehicle_track_id": 10002
-      },
-      "interaction_id": "INT-0008",
-      "supporting_sequence": [
-        "RAPID_ACCELERATION",
-        "RAPID_SEPARATION"
-      ],
-      "motion_evidence": {
-        "person_avg_speed": 35.6153,
-        "person_max_speed": 123.1787,
-        "vehicle_avg_speed": 49.481,
-        "vehicle_max_speed": 123.3288,
-        "peak_relative_velocity": 27.2872,
-        "avg_relative_velocity": 2.7106,
-        "peak_relative_acceleration": 48.8305,
-        "final_relative_velocity": -21.5433,
-        "final_relative_acceleration": -48.8305
-      },
-      "spatial_evidence": {
-        "min_distance": 11.1803,
-        "max_distance": 43.566,
-        "avg_distance": 25.8124,
-        "final_distance": 22.0227,
-        "distance_samples": 5
-      },
-      "explanation": "vehicle (Track 10002) rapidly separated from pedestrian (Track 10001) after 0.2 seconds, accelerating by 48.8 px/frame\u00b2 up to relative speed 27.3 px/frame.",
-      "is_tentative": false,
-      "metadata": {
-        "rule_event_type": "RAPID_ESCAPE",
-        "rule_priority": 6,
-        "matched_primitives": [
-          "RAPID_ACCELERATION",
-          "RAPID_SEPARATION"
-        ],
-        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
-      }
-    },
-    {
-      "event_id": "EVT-1151",
+      "event_id": "EVT-5030",
       "event_type": "RAPID_ESCAPE",
       "confidence": 1.0,
-      "start_frame": 374,
-      "end_frame": 474,
-      "duration_frames": 61,
-      "duration_seconds": 2.035,
+      "start_frame": 167,
+      "end_frame": 321,
+      "duration_frames": 115,
+      "duration_seconds": 4.6,
       "participants": {
-        "person_track_id": 3,
-        "vehicle_track_id": 4
+        "person_track_id": 17,
+        "vehicle_track_id": 6
       },
-      "interaction_id": "INT-0018",
+      "interaction_id": "INT-0014",
       "supporting_sequence": [
         "RAPID_ACCELERATION",
         "RAPID_SEPARATION"
       ],
       "motion_evidence": {
-        "person_avg_speed": 2.2696,
-        "person_max_speed": 15.8114,
-        "vehicle_avg_speed": 2.2489,
-        "vehicle_max_speed": 16.5529,
-        "peak_relative_velocity": 22.0571,
-        "avg_relative_velocity": 1.4253,
-        "peak_relative_acceleration": 30.0286,
-        "final_relative_velocity": 0.0,
-        "final_relative_acceleration": -1.3264
+        "person_avg_speed": 2.7259,
+        "person_max_speed": 12.0,
+        "vehicle_avg_speed": 3.5346,
+        "vehicle_max_speed": 25.1794,
+        "peak_relative_velocity": 54.4542,
+        "avg_relative_velocity": 0.4777,
+        "peak_relative_acceleration": 58.6334,
+        "final_relative_velocity": -0.7863,
+        "final_relative_acceleration": -55.2405
       },
       "spatial_evidence": {
-        "min_distance": 57.4282,
-        "max_distance": 145.4132,
-        "avg_distance": 76.299,
-        "final_distance": 145.4132,
-        "distance_samples": 55
+        "min_distance": 71.3092,
+        "max_distance": 126.3012,
+        "avg_distance": 91.1306,
+        "final_distance": 125.5149,
+        "distance_samples": 42
       },
-      "explanation": "vehicle (Track 4) rapidly separated from pedestrian (Track 3) after 2.0 seconds, accelerating by 30.0 px/frame\u00b2 up to relative speed 22.1 px/frame.",
+      "explanation": "vehicle (Track 6) rapidly separated from pedestrian (Track 17) after 4.6 seconds, accelerating by 58.6 px/frame\u00b2 up to relative speed 54.5 px/frame.",
       "is_tentative": false,
       "metadata": {
         "rule_event_type": "RAPID_ESCAPE",
@@ -422,16 +800,674 @@
       }
     },
     {
-      "event_id": "EVT-1291",
+      "event_id": "EVT-5035",
       "event_type": "RAPID_ESCAPE",
-      "confidence": 0.9117,
-      "start_frame": 451,
-      "end_frame": 497,
-      "duration_frames": 7,
-      "duration_seconds": 0.234,
+      "confidence": 1.0,
+      "start_frame": 215,
+      "end_frame": 321,
+      "duration_frames": 67,
+      "duration_seconds": 2.68,
       "participants": {
-        "person_track_id": 4,
+        "person_track_id": 26,
         "vehicle_track_id": 6
+      },
+      "interaction_id": "INT-0022",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.8044,
+        "person_max_speed": 9.2195,
+        "vehicle_avg_speed": 4.5997,
+        "vehicle_max_speed": 25.1794,
+        "peak_relative_velocity": 20.4807,
+        "avg_relative_velocity": -0.6074,
+        "peak_relative_acceleration": 24.5647,
+        "final_relative_velocity": -2.7822,
+        "final_relative_acceleration": 17.6985
+      },
+      "spatial_evidence": {
+        "min_distance": 50.9215,
+        "max_distance": 96.0208,
+        "avg_distance": 77.4463,
+        "final_distance": 51.6236,
+        "distance_samples": 40
+      },
+      "explanation": "vehicle (Track 6) rapidly separated from pedestrian (Track 26) after 2.7 seconds, accelerating by 24.6 px/frame\u00b2 up to relative speed 20.5 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-5063",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9717,
+      "start_frame": 241,
+      "end_frame": 323,
+      "duration_frames": 43,
+      "duration_seconds": 1.72,
+      "participants": {
+        "person_track_id": 16,
+        "vehicle_track_id": 28
+      },
+      "interaction_id": "INT-0025",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.2228,
+        "person_max_speed": 13.4164,
+        "vehicle_avg_speed": 3.8064,
+        "vehicle_max_speed": 34.0147,
+        "peak_relative_velocity": 21.8854,
+        "avg_relative_velocity": -0.0227,
+        "peak_relative_acceleration": 26.104,
+        "final_relative_velocity": 11.1796,
+        "final_relative_acceleration": 6.7557
+      },
+      "spatial_evidence": {
+        "min_distance": 64.3817,
+        "max_distance": 143.7533,
+        "avg_distance": 102.6098,
+        "final_distance": 143.028,
+        "distance_samples": 33
+      },
+      "explanation": "vehicle (Track 28) rapidly separated from pedestrian (Track 16) after 1.7 seconds, accelerating by 26.1 px/frame\u00b2 up to relative speed 21.9 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-5133",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.995,
+      "start_frame": 234,
+      "end_frame": 330,
+      "duration_frames": 57,
+      "duration_seconds": 2.28,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 26
+      },
+      "interaction_id": "INT-0024",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.0647,
+        "person_max_speed": 18.868,
+        "vehicle_avg_speed": 2.2415,
+        "vehicle_max_speed": 18.0278,
+        "peak_relative_velocity": 5.9546,
+        "avg_relative_velocity": 0.2277,
+        "peak_relative_acceleration": 11.0349,
+        "final_relative_velocity": 3.6217,
+        "final_relative_acceleration": 1.5042
+      },
+      "spatial_evidence": {
+        "min_distance": 131.5485,
+        "max_distance": 148.0135,
+        "avg_distance": 140.0132,
+        "final_distance": 148.0135,
+        "distance_samples": 23
+      },
+      "explanation": "vehicle (Track 26) rapidly separated from pedestrian (Track 17) after 2.3 seconds, accelerating by 11.0 px/frame\u00b2 up to relative speed 6.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-5532",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9233,
+      "start_frame": 319,
+      "end_frame": 372,
+      "duration_frames": 14,
+      "duration_seconds": 0.56,
+      "participants": {
+        "person_track_id": 30,
+        "vehicle_track_id": 31
+      },
+      "interaction_id": "INT-0032",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 0.975,
+        "person_max_speed": 2.2361,
+        "vehicle_avg_speed": 5.2293,
+        "vehicle_max_speed": 29.0689,
+        "peak_relative_velocity": 29.0011,
+        "avg_relative_velocity": 2.6966,
+        "peak_relative_acceleration": 28.0031,
+        "final_relative_velocity": 0.998,
+        "final_relative_acceleration": -28.0031
+      },
+      "spatial_evidence": {
+        "min_distance": 98.0204,
+        "max_distance": 141.2869,
+        "avg_distance": 111.2918,
+        "final_distance": 141.2869,
+        "distance_samples": 14
+      },
+      "explanation": "vehicle (Track 31) rapidly separated from pedestrian (Track 30) after 0.6 seconds, accelerating by 28.0 px/frame\u00b2 up to relative speed 29.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-6640",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.92,
+      "start_frame": 392,
+      "end_frame": 443,
+      "duration_frames": 12,
+      "duration_seconds": 0.48,
+      "participants": {
+        "person_track_id": 21,
+        "vehicle_track_id": 36
+      },
+      "interaction_id": "INT-0036",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.3164,
+        "person_max_speed": 32.9848,
+        "vehicle_avg_speed": 1.9924,
+        "vehicle_max_speed": 4.1231,
+        "peak_relative_velocity": 27.4457,
+        "avg_relative_velocity": 3.7526,
+        "peak_relative_acceleration": 23.4679,
+        "final_relative_velocity": 2.0035,
+        "final_relative_acceleration": -2.9815
+      },
+      "spatial_evidence": {
+        "min_distance": 99.7246,
+        "max_distance": 141.0035,
+        "avg_distance": 111.4607,
+        "final_distance": 141.0035,
+        "distance_samples": 12
+      },
+      "explanation": "vehicle (Track 36) rapidly separated from pedestrian (Track 21) after 0.5 seconds, accelerating by 23.5 px/frame\u00b2 up to relative speed 27.4 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-6678",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9683,
+      "start_frame": 365,
+      "end_frame": 445,
+      "duration_frames": 41,
+      "duration_seconds": 1.64,
+      "participants": {
+        "person_track_id": 34,
+        "vehicle_track_id": 32
+      },
+      "interaction_id": "INT-0035",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 9.4073,
+        "person_max_speed": 26.2488,
+        "vehicle_avg_speed": 9.6299,
+        "vehicle_max_speed": 29.4109,
+        "peak_relative_velocity": 20.2706,
+        "avg_relative_velocity": 0.4196,
+        "peak_relative_acceleration": 33.4174,
+        "final_relative_velocity": 1.8891,
+        "final_relative_acceleration": -3.7193
+      },
+      "spatial_evidence": {
+        "min_distance": 66.2722,
+        "max_distance": 113.1592,
+        "avg_distance": 84.3065,
+        "final_distance": 85.3756,
+        "distance_samples": 41
+      },
+      "explanation": "vehicle (Track 32) rapidly separated from pedestrian (Track 34) after 1.6 seconds, accelerating by 33.4 px/frame\u00b2 up to relative speed 20.3 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-6744",
+      "event_type": "NORMAL_PASSING",
+      "confidence": 0.6283,
+      "start_frame": 398,
+      "end_frame": 450,
+      "duration_frames": 13,
+      "duration_seconds": 0.52,
+      "participants": {
+        "person_track_id": 28,
+        "vehicle_track_id": 36
+      },
+      "interaction_id": "INT-0038",
+      "supporting_sequence": [
+        "MOVING_AWAY",
+        "APPROACHING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 7.772,
+        "person_max_speed": 13.4164,
+        "vehicle_avg_speed": 3.4205,
+        "vehicle_max_speed": 6.7082,
+        "peak_relative_velocity": 15.971,
+        "avg_relative_velocity": -2.6747,
+        "peak_relative_acceleration": 19.9441,
+        "final_relative_velocity": -4.8437,
+        "final_relative_acceleration": -9.8301
+      },
+      "spatial_evidence": {
+        "min_distance": 96.0469,
+        "max_distance": 146.7685,
+        "avg_distance": 118.3752,
+        "final_distance": 112.1606,
+        "distance_samples": 13
+      },
+      "explanation": "vehicle (Track 36) approached pedestrian (Track 28) for 0.5 seconds, reached a minimum distance of 96 pixels, and departed without close interaction.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "NORMAL_PASSING",
+        "rule_priority": 0,
+        "matched_primitives": [
+          "APPROACHING",
+          "MOVING_AWAY"
+        ],
+        "rule_description": "Vehicle passes by a pedestrian without stopping. Characterised by an approach phase followed by departure, with no sustained close interaction."
+      }
+    },
+    {
+      "event_id": "EVT-6950",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 319,
+      "end_frame": 466,
+      "duration_frames": 108,
+      "duration_seconds": 4.32,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 30
+      },
+      "interaction_id": "INT-0031",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.6862,
+        "person_max_speed": 25.4951,
+        "vehicle_avg_speed": 1.2208,
+        "vehicle_max_speed": 8.2462,
+        "peak_relative_velocity": 7.0104,
+        "avg_relative_velocity": 0.0126,
+        "peak_relative_acceleration": 8.0357,
+        "final_relative_velocity": 3.4743,
+        "final_relative_acceleration": -0.8913
+      },
+      "spatial_evidence": {
+        "min_distance": 134.0,
+        "max_distance": 149.9667,
+        "avg_distance": 142.2005,
+        "final_distance": 149.9667,
+        "distance_samples": 68
+      },
+      "explanation": "vehicle (Track 30) rapidly separated from pedestrian (Track 17) after 4.3 seconds, accelerating by 8.0 px/frame\u00b2 up to relative speed 7.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-7390",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.81,
+      "start_frame": 420,
+      "end_frame": 495,
+      "duration_frames": 36,
+      "duration_seconds": 1.44,
+      "participants": {
+        "person_track_id": 38,
+        "vehicle_track_id": 35
+      },
+      "interaction_id": "INT-0041",
+      "supporting_sequence": [
+        "FOLLOWING",
+        "PARALLEL_MOTION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.4775,
+        "person_max_speed": 9.0554,
+        "vehicle_avg_speed": 5.2855,
+        "vehicle_max_speed": 26.6271,
+        "peak_relative_velocity": 5.9255,
+        "avg_relative_velocity": -0.3378,
+        "peak_relative_acceleration": 11.609,
+        "final_relative_velocity": 0.0,
+        "final_relative_acceleration": -0.8656
+      },
+      "spatial_evidence": {
+        "min_distance": 65.7343,
+        "max_distance": 80.2808,
+        "avg_distance": 71.8139,
+        "final_distance": 70.3278,
+        "distance_samples": 22
+      },
+      "explanation": "vehicle (Track 35) followed pedestrian (Track 38) trajectory for 1.4 seconds with an average distance of 72 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-7588",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 404,
+      "end_frame": 504,
+      "duration_frames": 61,
+      "duration_seconds": 2.44,
+      "participants": {
+        "person_track_id": 21,
+        "vehicle_track_id": 29
+      },
+      "interaction_id": "INT-0039",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.2536,
+        "person_max_speed": 14.1421,
+        "vehicle_avg_speed": 10.4821,
+        "vehicle_max_speed": 69.1158,
+        "peak_relative_velocity": 28.854,
+        "avg_relative_velocity": -3.4105,
+        "peak_relative_acceleration": 27.9128,
+        "final_relative_velocity": -26.5701,
+        "final_relative_acceleration": 2.2839
+      },
+      "spatial_evidence": {
+        "min_distance": 92.8493,
+        "max_distance": 149.2146,
+        "avg_distance": 138.4518,
+        "final_distance": 92.8493,
+        "distance_samples": 16
+      },
+      "explanation": "vehicle (Track 29) rapidly separated from pedestrian (Track 21) after 2.4 seconds, accelerating by 27.9 px/frame\u00b2 up to relative speed 28.9 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-7692",
+      "event_type": "NORMAL_PASSING",
+      "confidence": 0.6087,
+      "start_frame": 466,
+      "end_frame": 509,
+      "duration_frames": 4,
+      "duration_seconds": 0.16,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0044",
+      "supporting_sequence": [
+        "APPROACHING",
+        "MOVING_AWAY"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.9208,
+        "person_max_speed": 9.0554,
+        "vehicle_avg_speed": 1.0,
+        "vehicle_max_speed": 2.0,
+        "peak_relative_velocity": 3.1566,
+        "avg_relative_velocity": -1.4586,
+        "peak_relative_acceleration": 4.5257,
+        "final_relative_velocity": -3.1566,
+        "final_relative_acceleration": -4.5257
+      },
+      "spatial_evidence": {
+        "min_distance": 138.1304,
+        "max_distance": 142.5061,
+        "avg_distance": 140.4603,
+        "final_distance": 138.1304,
+        "distance_samples": 4
+      },
+      "explanation": "vehicle (Track 17) approached pedestrian (Track 10) for 0.2 seconds, reached a minimum distance of 138 pixels, and departed without close interaction.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "NORMAL_PASSING",
+        "rule_priority": 0,
+        "matched_primitives": [
+          "APPROACHING",
+          "MOVING_AWAY"
+        ],
+        "rule_description": "Vehicle passes by a pedestrian without stopping. Characterised by an approach phase followed by departure, with no sustained close interaction."
+      }
+    },
+    {
+      "event_id": "EVT-7798",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 124,
+      "end_frame": 514,
+      "duration_frames": 351,
+      "duration_seconds": 14.04,
+      "participants": {
+        "person_track_id": 3,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0011",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.7163,
+        "person_max_speed": 22.561,
+        "vehicle_avg_speed": 2.7105,
+        "vehicle_max_speed": 25.4951,
+        "peak_relative_velocity": 16.3496,
+        "avg_relative_velocity": -0.1198,
+        "peak_relative_acceleration": 15.7473,
+        "final_relative_velocity": -1.8601,
+        "final_relative_acceleration": -2.9058
+      },
+      "spatial_evidence": {
+        "min_distance": 80.0562,
+        "max_distance": 126.3012,
+        "avg_distance": 102.091,
+        "final_distance": 86.1626,
+        "distance_samples": 336
+      },
+      "explanation": "vehicle (Track 17) rapidly separated from pedestrian (Track 3) after 14.0 seconds, accelerating by 15.7 px/frame\u00b2 up to relative speed 16.3 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-8076",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9183,
+      "start_frame": 476,
+      "end_frame": 526,
+      "duration_frames": 11,
+      "duration_seconds": 0.44,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 3
+      },
+      "interaction_id": "INT-0046",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.6282,
+        "person_max_speed": 31.3209,
+        "vehicle_avg_speed": 3.3981,
+        "vehicle_max_speed": 8.2462,
+        "peak_relative_velocity": 13.4124,
+        "avg_relative_velocity": 1.4851,
+        "peak_relative_acceleration": 17.418,
+        "final_relative_velocity": -4.7325,
+        "final_relative_acceleration": -10.9576
+      },
+      "spatial_evidence": {
+        "min_distance": 85.0,
+        "max_distance": 104.6375,
+        "avg_distance": 91.4414,
+        "final_distance": 99.905,
+        "distance_samples": 10
+      },
+      "explanation": "vehicle (Track 3) rapidly separated from pedestrian (Track 10) after 0.4 seconds, accelerating by 17.4 px/frame\u00b2 up to relative speed 13.4 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-8077",
+      "event_type": "NORMAL_PASSING",
+      "confidence": 0.6065,
+      "start_frame": 484,
+      "end_frame": 526,
+      "duration_frames": 3,
+      "duration_seconds": 0.12,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 30
+      },
+      "interaction_id": "INT-0048",
+      "supporting_sequence": [
+        "APPROACHING",
+        "MOVING_AWAY"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 12.56,
+        "person_max_speed": 31.3209,
+        "vehicle_avg_speed": 1.0787,
+        "vehicle_max_speed": 2.2361,
+        "peak_relative_velocity": 4.3204,
+        "avg_relative_velocity": -2.0083,
+        "peak_relative_acceleration": 4.6242,
+        "final_relative_velocity": 0.3038,
+        "final_relative_acceleration": 4.6242
+      },
+      "spatial_evidence": {
+        "min_distance": 138.105,
+        "max_distance": 142.4254,
+        "avg_distance": 139.6464,
+        "final_distance": 138.4088,
+        "distance_samples": 3
+      },
+      "explanation": "vehicle (Track 30) approached pedestrian (Track 10) for 0.1 seconds, reached a minimum distance of 138 pixels, and departed without close interaction.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "NORMAL_PASSING",
+        "rule_priority": 0,
+        "matched_primitives": [
+          "APPROACHING",
+          "MOVING_AWAY"
+        ],
+        "rule_description": "Vehicle passes by a pedestrian without stopping. Characterised by an approach phase followed by departure, with no sustained close interaction."
+      }
+    },
+    {
+      "event_id": "EVT-8265",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 201,
+      "end_frame": 533,
+      "duration_frames": 293,
+      "duration_seconds": 11.72,
+      "participants": {
+        "person_track_id": 3,
+        "vehicle_track_id": 10
       },
       "interaction_id": "INT-0019",
       "supporting_sequence": [
@@ -439,24 +1475,24 @@
         "RAPID_SEPARATION"
       ],
       "motion_evidence": {
-        "person_avg_speed": 2.2644,
-        "person_max_speed": 6.0828,
-        "vehicle_avg_speed": 5.5127,
-        "vehicle_max_speed": 13.9284,
-        "peak_relative_velocity": 12.641,
-        "avg_relative_velocity": -0.1654,
-        "peak_relative_acceleration": 23.5199,
-        "final_relative_velocity": 2.9291,
-        "final_relative_acceleration": 7.8127
+        "person_avg_speed": 2.2035,
+        "person_max_speed": 22.561,
+        "vehicle_avg_speed": 2.9381,
+        "vehicle_max_speed": 27.1662,
+        "peak_relative_velocity": 19.9239,
+        "avg_relative_velocity": -0.1655,
+        "peak_relative_acceleration": 30.1798,
+        "final_relative_velocity": 0.3551,
+        "final_relative_acceleration": -8.3949
       },
       "spatial_evidence": {
-        "min_distance": 128.0976,
-        "max_distance": 144.8378,
-        "avg_distance": 133.5883,
-        "final_distance": 131.0267,
-        "distance_samples": 7
+        "min_distance": 57.8705,
+        "max_distance": 149.2414,
+        "avg_distance": 102.548,
+        "final_distance": 107.1868,
+        "distance_samples": 247
       },
-      "explanation": "vehicle (Track 6) rapidly separated from pedestrian (Track 4) after 0.2 seconds, accelerating by 23.5 px/frame\u00b2 up to relative speed 12.6 px/frame.",
+      "explanation": "vehicle (Track 10) rapidly separated from pedestrian (Track 3) after 11.7 seconds, accelerating by 30.2 px/frame\u00b2 up to relative speed 19.9 px/frame.",
       "is_tentative": false,
       "metadata": {
         "rule_event_type": "RAPID_ESCAPE",
@@ -467,14 +1503,1895 @@
         ],
         "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
       }
+    },
+    {
+      "event_id": "EVT-8266",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.78,
+      "start_frame": 476,
+      "end_frame": 533,
+      "duration_frames": 18,
+      "duration_seconds": 0.72,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 3
+      },
+      "interaction_id": "INT-0047",
+      "supporting_sequence": [
+        "FOLLOWING",
+        "PARALLEL_MOTION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.6665,
+        "person_max_speed": 16.1245,
+        "vehicle_avg_speed": 4.0191,
+        "vehicle_max_speed": 9.0,
+        "peak_relative_velocity": 4.0372,
+        "avg_relative_velocity": -0.2999,
+        "peak_relative_acceleration": 5.4494,
+        "final_relative_velocity": 3.9587,
+        "final_relative_acceleration": 3.3615
+      },
+      "spatial_evidence": {
+        "min_distance": 72.9932,
+        "max_distance": 83.5703,
+        "avg_distance": 77.185,
+        "final_distance": 78.7718,
+        "distance_samples": 17
+      },
+      "explanation": "vehicle (Track 3) followed pedestrian (Track 17) trajectory for 0.7 seconds with an average distance of 77 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-8291",
+      "event_type": "NORMAL_PASSING",
+      "confidence": 0.6174,
+      "start_frame": 487,
+      "end_frame": 534,
+      "duration_frames": 8,
+      "duration_seconds": 0.32,
+      "participants": {
+        "person_track_id": 30,
+        "vehicle_track_id": 31
+      },
+      "interaction_id": "INT-0050",
+      "supporting_sequence": [
+        "MOVING_AWAY",
+        "APPROACHING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 0.7286,
+        "person_max_speed": 1.4142,
+        "vehicle_avg_speed": 3.6409,
+        "vehicle_max_speed": 6.0828,
+        "peak_relative_velocity": 5.0,
+        "avg_relative_velocity": 0.4207,
+        "peak_relative_acceleration": 6.9744,
+        "final_relative_velocity": 5.0,
+        "final_relative_acceleration": 1.0036
+      },
+      "spatial_evidence": {
+        "min_distance": 139.0036,
+        "max_distance": 148.0304,
+        "avg_distance": 143.3936,
+        "final_distance": 148.0,
+        "distance_samples": 8
+      },
+      "explanation": "vehicle (Track 31) approached pedestrian (Track 30) for 0.3 seconds, reached a minimum distance of 139 pixels, and departed without close interaction.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "NORMAL_PASSING",
+        "rule_priority": 0,
+        "matched_primitives": [
+          "APPROACHING",
+          "MOVING_AWAY"
+        ],
+        "rule_description": "Vehicle passes by a pedestrian without stopping. Characterised by an approach phase followed by departure, with no sustained close interaction."
+      }
+    },
+    {
+      "event_id": "EVT-9358",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.8183,
+      "start_frame": 488,
+      "end_frame": 568,
+      "duration_frames": 41,
+      "duration_seconds": 1.64,
+      "participants": {
+        "person_track_id": 30,
+        "vehicle_track_id": 10
+      },
+      "interaction_id": "INT-0053",
+      "supporting_sequence": [
+        "PARALLEL_MOTION",
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.3261,
+        "person_max_speed": 4.4721,
+        "vehicle_avg_speed": 3.4714,
+        "vehicle_max_speed": 12.6491,
+        "peak_relative_velocity": 7.0327,
+        "avg_relative_velocity": -0.7456,
+        "peak_relative_acceleration": 9.8189,
+        "final_relative_velocity": -0.7916,
+        "final_relative_acceleration": 0.4238
+      },
+      "spatial_evidence": {
+        "min_distance": 101.1781,
+        "max_distance": 137.4373,
+        "avg_distance": 113.6312,
+        "final_distance": 107.6151,
+        "distance_samples": 41
+      },
+      "explanation": "vehicle (Track 10) followed pedestrian (Track 30) trajectory for 1.6 seconds with an average distance of 114 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-9534",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.95,
+      "start_frame": 504,
+      "end_frame": 573,
+      "duration_frames": 30,
+      "duration_seconds": 1.2,
+      "participants": {
+        "person_track_id": 37,
+        "vehicle_track_id": 31
+      },
+      "interaction_id": "INT-0055",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.6406,
+        "person_max_speed": 12.2066,
+        "vehicle_avg_speed": 4.5303,
+        "vehicle_max_speed": 28.1603,
+        "peak_relative_velocity": 17.0205,
+        "avg_relative_velocity": -0.4844,
+        "peak_relative_acceleration": 17.3114,
+        "final_relative_velocity": 4.2597,
+        "final_relative_acceleration": 3.5279
+      },
+      "spatial_evidence": {
+        "min_distance": 126.7754,
+        "max_distance": 149.693,
+        "avg_distance": 136.4294,
+        "final_distance": 139.23,
+        "distance_samples": 22
+      },
+      "explanation": "vehicle (Track 31) rapidly separated from pedestrian (Track 37) after 1.2 seconds, accelerating by 17.3 px/frame\u00b2 up to relative speed 17.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-9535",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.8904,
+      "start_frame": 529,
+      "end_frame": 573,
+      "duration_frames": 5,
+      "duration_seconds": 0.2,
+      "participants": {
+        "person_track_id": 48,
+        "vehicle_track_id": 46
+      },
+      "interaction_id": "INT-0061",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 9.0721,
+        "person_max_speed": 23.0868,
+        "vehicle_avg_speed": 7.1152,
+        "vehicle_max_speed": 20.0998,
+        "peak_relative_velocity": 9.1535,
+        "avg_relative_velocity": 5.0666,
+        "peak_relative_acceleration": 6.1544,
+        "final_relative_velocity": 4.1152,
+        "final_relative_acceleration": -5.0383
+      },
+      "spatial_evidence": {
+        "min_distance": 112.0402,
+        "max_distance": 132.3065,
+        "avg_distance": 121.5229,
+        "final_distance": 132.3065,
+        "distance_samples": 5
+      },
+      "explanation": "vehicle (Track 46) rapidly separated from pedestrian (Track 48) after 0.2 seconds, accelerating by 6.2 px/frame\u00b2 up to relative speed 9.2 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-9985",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9367,
+      "start_frame": 525,
+      "end_frame": 586,
+      "duration_frames": 22,
+      "duration_seconds": 0.88,
+      "participants": {
+        "person_track_id": 14,
+        "vehicle_track_id": 43
+      },
+      "interaction_id": "INT-0058",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.7726,
+        "person_max_speed": 7.2111,
+        "vehicle_avg_speed": 2.4946,
+        "vehicle_max_speed": 5.099,
+        "peak_relative_velocity": 7.0488,
+        "avg_relative_velocity": -0.0682,
+        "peak_relative_acceleration": 7.7472,
+        "final_relative_velocity": 7.0488,
+        "final_relative_acceleration": 7.7472
+      },
+      "spatial_evidence": {
+        "min_distance": 131.8674,
+        "max_distance": 149.1643,
+        "avg_distance": 140.5464,
+        "final_distance": 147.7329,
+        "distance_samples": 22
+      },
+      "explanation": "vehicle (Track 43) rapidly separated from pedestrian (Track 14) after 0.9 seconds, accelerating by 7.7 px/frame\u00b2 up to relative speed 7.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-10174",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 488,
+      "end_frame": 591,
+      "duration_frames": 64,
+      "duration_seconds": 2.56,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 10
+      },
+      "interaction_id": "INT-0051",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.9559,
+        "person_max_speed": 17.0294,
+        "vehicle_avg_speed": 4.3791,
+        "vehicle_max_speed": 34.0,
+        "peak_relative_velocity": 29.4883,
+        "avg_relative_velocity": -0.1967,
+        "peak_relative_acceleration": 26.7128,
+        "final_relative_velocity": -2.5412,
+        "final_relative_acceleration": 0.6208
+      },
+      "spatial_evidence": {
+        "min_distance": 101.5185,
+        "max_distance": 149.8933,
+        "avg_distance": 138.8457,
+        "final_distance": 137.2443,
+        "distance_samples": 51
+      },
+      "explanation": "vehicle (Track 10) rapidly separated from pedestrian (Track 17) after 2.6 seconds, accelerating by 26.7 px/frame\u00b2 up to relative speed 29.5 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-10215",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.97,
+      "start_frame": 511,
+      "end_frame": 592,
+      "duration_frames": 42,
+      "duration_seconds": 1.68,
+      "participants": {
+        "person_track_id": 39,
+        "vehicle_track_id": 44
+      },
+      "interaction_id": "INT-0056",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.7706,
+        "person_max_speed": 15.0333,
+        "vehicle_avg_speed": 7.3691,
+        "vehicle_max_speed": 34.2345,
+        "peak_relative_velocity": 14.8145,
+        "avg_relative_velocity": -0.9646,
+        "peak_relative_acceleration": 15.3979,
+        "final_relative_velocity": 0.9244,
+        "final_relative_acceleration": 5.9124
+      },
+      "spatial_evidence": {
+        "min_distance": 103.3102,
+        "max_distance": 146.4923,
+        "avg_distance": 117.8088,
+        "final_distance": 110.8016,
+        "distance_samples": 38
+      },
+      "explanation": "vehicle (Track 44) rapidly separated from pedestrian (Track 39) after 1.7 seconds, accelerating by 15.4 px/frame\u00b2 up to relative speed 14.8 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-10469",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 334,
+      "end_frame": 599,
+      "duration_frames": 226,
+      "duration_seconds": 9.04,
+      "participants": {
+        "person_track_id": 14,
+        "vehicle_track_id": 16
+      },
+      "interaction_id": "INT-0033",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.9947,
+        "person_max_speed": 20.2485,
+        "vehicle_avg_speed": 1.6907,
+        "vehicle_max_speed": 107.8239,
+        "peak_relative_velocity": 15.2879,
+        "avg_relative_velocity": 0.179,
+        "peak_relative_acceleration": 28.0768,
+        "final_relative_velocity": 1.9638,
+        "final_relative_acceleration": -3.4023
+      },
+      "spatial_evidence": {
+        "min_distance": 90.6035,
+        "max_distance": 149.5627,
+        "avg_distance": 124.0239,
+        "final_distance": 149.1643,
+        "distance_samples": 212
+      },
+      "explanation": "vehicle (Track 16) rapidly separated from pedestrian (Track 14) after 9.0 seconds, accelerating by 28.1 px/frame\u00b2 up to relative speed 15.3 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-10578",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 488,
+      "end_frame": 602,
+      "duration_frames": 75,
+      "duration_seconds": 3.0,
+      "participants": {
+        "person_track_id": 31,
+        "vehicle_track_id": 10
+      },
+      "interaction_id": "INT-0054",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.8706,
+        "person_max_speed": 28.1603,
+        "vehicle_avg_speed": 3.9506,
+        "vehicle_max_speed": 34.0,
+        "peak_relative_velocity": 41.0437,
+        "avg_relative_velocity": 0.3215,
+        "peak_relative_acceleration": 42.8993,
+        "final_relative_velocity": -0.3975,
+        "final_relative_acceleration": -7.1126
+      },
+      "spatial_evidence": {
+        "min_distance": 73.171,
+        "max_distance": 149.8933,
+        "avg_distance": 116.3974,
+        "final_distance": 149.4958,
+        "distance_samples": 69
+      },
+      "explanation": "vehicle (Track 10) rapidly separated from pedestrian (Track 31) after 3.0 seconds, accelerating by 42.9 px/frame\u00b2 up to relative speed 41.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-10613",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.8333,
+      "start_frame": 514,
+      "end_frame": 603,
+      "duration_frames": 50,
+      "duration_seconds": 2.0,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 30
+      },
+      "interaction_id": "INT-0057",
+      "supporting_sequence": [
+        "PARALLEL_MOTION",
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.8029,
+        "person_max_speed": 25.02,
+        "vehicle_avg_speed": 3.2459,
+        "vehicle_max_speed": 12.0416,
+        "peak_relative_velocity": 20.305,
+        "avg_relative_velocity": -1.0813,
+        "peak_relative_acceleration": 35.1257,
+        "final_relative_velocity": 1.8606,
+        "final_relative_acceleration": -2.5948
+      },
+      "spatial_evidence": {
+        "min_distance": 102.0441,
+        "max_distance": 149.4858,
+        "avg_distance": 126.5171,
+        "final_distance": 112.7209,
+        "distance_samples": 35
+      },
+      "explanation": "vehicle (Track 30) followed pedestrian (Track 17) trajectory for 2.0 seconds with an average distance of 127 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-10646",
+      "event_type": "NORMAL_PASSING",
+      "confidence": 0.6239,
+      "start_frame": 554,
+      "end_frame": 604,
+      "duration_frames": 11,
+      "duration_seconds": 0.44,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0065",
+      "supporting_sequence": [
+        "APPROACHING",
+        "MOVING_AWAY"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.9565,
+        "person_max_speed": 4.1231,
+        "vehicle_avg_speed": 3.6118,
+        "vehicle_max_speed": 21.0238,
+        "peak_relative_velocity": 5.023,
+        "avg_relative_velocity": 0.0619,
+        "peak_relative_acceleration": 6.3306,
+        "final_relative_velocity": -3.2814,
+        "final_relative_acceleration": -5.1239
+      },
+      "spatial_evidence": {
+        "min_distance": 138.5388,
+        "max_distance": 147.4619,
+        "avg_distance": 141.9606,
+        "final_distance": 144.1804,
+        "distance_samples": 11
+      },
+      "explanation": "vehicle (Track 17) approached pedestrian (Track 10) for 0.4 seconds, reached a minimum distance of 139 pixels, and departed without close interaction.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "NORMAL_PASSING",
+        "rule_priority": 0,
+        "matched_primitives": [
+          "APPROACHING",
+          "MOVING_AWAY"
+        ],
+        "rule_description": "Vehicle passes by a pedestrian without stopping. Characterised by an approach phase followed by departure, with no sustained close interaction."
+      }
+    },
+    {
+      "event_id": "EVT-10741",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.85,
+      "start_frame": 474,
+      "end_frame": 607,
+      "duration_frames": 94,
+      "duration_seconds": 3.76,
+      "participants": {
+        "person_track_id": 16,
+        "vehicle_track_id": 43
+      },
+      "interaction_id": "INT-0045",
+      "supporting_sequence": [
+        "PARALLEL_MOTION",
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 0.9893,
+        "person_max_speed": 3.0,
+        "vehicle_avg_speed": 2.1553,
+        "vehicle_max_speed": 7.0,
+        "peak_relative_velocity": 4.2118,
+        "avg_relative_velocity": 0.782,
+        "peak_relative_acceleration": 5.0467,
+        "final_relative_velocity": 0.2855,
+        "final_relative_acceleration": -3.9263
+      },
+      "spatial_evidence": {
+        "min_distance": 78.0,
+        "max_distance": 149.0034,
+        "avg_distance": 104.574,
+        "final_distance": 149.0034,
+        "distance_samples": 90
+      },
+      "explanation": "vehicle (Track 43) followed pedestrian (Track 16) trajectory for 3.8 seconds with an average distance of 105 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-10837",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9733,
+      "start_frame": 527,
+      "end_frame": 610,
+      "duration_frames": 44,
+      "duration_seconds": 1.76,
+      "participants": {
+        "person_track_id": 43,
+        "vehicle_track_id": 47
+      },
+      "interaction_id": "INT-0060",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.8124,
+        "person_max_speed": 10.0499,
+        "vehicle_avg_speed": 1.4839,
+        "vehicle_max_speed": 8.0,
+        "peak_relative_velocity": 17.1869,
+        "avg_relative_velocity": 1.5105,
+        "peak_relative_acceleration": 10.7249,
+        "final_relative_velocity": 17.1869,
+        "final_relative_acceleration": 10.7249
+      },
+      "spatial_evidence": {
+        "min_distance": 70.7672,
+        "max_distance": 140.1178,
+        "avg_distance": 95.0928,
+        "final_distance": 140.1178,
+        "distance_samples": 44
+      },
+      "explanation": "vehicle (Track 47) rapidly separated from pedestrian (Track 43) after 1.8 seconds, accelerating by 10.7 px/frame\u00b2 up to relative speed 17.2 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-11050",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9329,
+      "start_frame": 557,
+      "end_frame": 617,
+      "duration_frames": 21,
+      "duration_seconds": 0.84,
+      "participants": {
+        "person_track_id": 47,
+        "vehicle_track_id": 53
+      },
+      "interaction_id": "INT-0066",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.4444,
+        "person_max_speed": 10.0,
+        "vehicle_avg_speed": 6.2851,
+        "vehicle_max_speed": 20.025,
+        "peak_relative_velocity": 9.1199,
+        "avg_relative_velocity": 2.4109,
+        "peak_relative_acceleration": 7.3408,
+        "final_relative_velocity": 2.6977,
+        "final_relative_acceleration": -6.4223
+      },
+      "spatial_evidence": {
+        "min_distance": 97.1442,
+        "max_distance": 145.3616,
+        "avg_distance": 113.648,
+        "final_distance": 145.3616,
+        "distance_samples": 21
+      },
+      "explanation": "vehicle (Track 53) rapidly separated from pedestrian (Track 47) after 0.8 seconds, accelerating by 7.3 px/frame\u00b2 up to relative speed 9.1 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-11113",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.8989,
+      "start_frame": 576,
+      "end_frame": 619,
+      "duration_frames": 4,
+      "duration_seconds": 0.16,
+      "participants": {
+        "person_track_id": 21,
+        "vehicle_track_id": 50
+      },
+      "interaction_id": "INT-0071",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.2356,
+        "person_max_speed": 5.6569,
+        "vehicle_avg_speed": 10.1052,
+        "vehicle_max_speed": 15.6525,
+        "peak_relative_velocity": 6.0285,
+        "avg_relative_velocity": -0.4432,
+        "peak_relative_acceleration": 6.918,
+        "final_relative_velocity": 5.8085,
+        "final_relative_acceleration": 6.918
+      },
+      "spatial_evidence": {
+        "min_distance": 138.6975,
+        "max_distance": 145.8355,
+        "avg_distance": 142.2115,
+        "final_distance": 144.5061,
+        "distance_samples": 4
+      },
+      "explanation": "vehicle (Track 50) rapidly separated from pedestrian (Track 21) after 0.2 seconds, accelerating by 6.9 px/frame\u00b2 up to relative speed 6.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-11204",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9067,
+      "start_frame": 579,
+      "end_frame": 622,
+      "duration_frames": 4,
+      "duration_seconds": 0.16,
+      "participants": {
+        "person_track_id": 53,
+        "vehicle_track_id": 47
+      },
+      "interaction_id": "INT-0073",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 7.0649,
+        "person_max_speed": 10.4403,
+        "vehicle_avg_speed": 9.0641,
+        "vehicle_max_speed": 29.4279,
+        "peak_relative_velocity": 14.1798,
+        "avg_relative_velocity": -1.8564,
+        "peak_relative_acceleration": 16.3842,
+        "final_relative_velocity": 6.4063,
+        "final_relative_acceleration": 4.202
+      },
+      "spatial_evidence": {
+        "min_distance": 134.7665,
+        "max_distance": 148.9463,
+        "avg_distance": 141.0152,
+        "final_distance": 143.3771,
+        "distance_samples": 4
+      },
+      "explanation": "vehicle (Track 47) rapidly separated from pedestrian (Track 53) after 0.2 seconds, accelerating by 16.4 px/frame\u00b2 up to relative speed 14.2 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-11421",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.7117,
+      "start_frame": 553,
+      "end_frame": 629,
+      "duration_frames": 37,
+      "duration_seconds": 1.48,
+      "participants": {
+        "person_track_id": 30,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0064",
+      "supporting_sequence": [
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.4065,
+        "person_max_speed": 5.831,
+        "vehicle_avg_speed": 11.5016,
+        "vehicle_max_speed": 48.0104,
+        "peak_relative_velocity": 21.3769,
+        "avg_relative_velocity": -2.1554,
+        "peak_relative_acceleration": 15.9366,
+        "final_relative_velocity": 1.4742,
+        "final_relative_acceleration": -1.1357
+      },
+      "spatial_evidence": {
+        "min_distance": 116.0776,
+        "max_distance": 145.4132,
+        "avg_distance": 122.2818,
+        "final_distance": 123.8588,
+        "distance_samples": 11
+      },
+      "explanation": "vehicle (Track 17) followed pedestrian (Track 30) trajectory for 1.5 seconds with an average distance of 122 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
+    },
+    {
+      "event_id": "EVT-11519",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9204,
+      "start_frame": 577,
+      "end_frame": 632,
+      "duration_frames": 16,
+      "duration_seconds": 0.64,
+      "participants": {
+        "person_track_id": 31,
+        "vehicle_track_id": 52
+      },
+      "interaction_id": "INT-0072",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.7487,
+        "person_max_speed": 16.1245,
+        "vehicle_avg_speed": 4.9128,
+        "vehicle_max_speed": 22.2036,
+        "peak_relative_velocity": 6.0408,
+        "avg_relative_velocity": 0.3349,
+        "peak_relative_acceleration": 7.03,
+        "final_relative_velocity": 2.9975,
+        "final_relative_acceleration": 4.9584
+      },
+      "spatial_evidence": {
+        "min_distance": 132.6084,
+        "max_distance": 148.1216,
+        "avg_distance": 140.4299,
+        "final_distance": 148.1216,
+        "distance_samples": 16
+      },
+      "explanation": "vehicle (Track 52) rapidly separated from pedestrian (Track 31) after 0.6 seconds, accelerating by 7.0 px/frame\u00b2 up to relative speed 6.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-11885",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9683,
+      "start_frame": 563,
+      "end_frame": 643,
+      "duration_frames": 41,
+      "duration_seconds": 1.64,
+      "participants": {
+        "person_track_id": 16,
+        "vehicle_track_id": 14
+      },
+      "interaction_id": "INT-0068",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.3583,
+        "person_max_speed": 4.0,
+        "vehicle_avg_speed": 5.3998,
+        "vehicle_max_speed": 20.6155,
+        "peak_relative_velocity": 10.7501,
+        "avg_relative_velocity": -0.3067,
+        "peak_relative_acceleration": 16.0579,
+        "final_relative_velocity": -0.8361,
+        "final_relative_acceleration": -3.3487
+      },
+      "spatial_evidence": {
+        "min_distance": 128.7012,
+        "max_distance": 149.3352,
+        "avg_distance": 139.6263,
+        "final_distance": 139.5206,
+        "distance_samples": 33
+      },
+      "explanation": "vehicle (Track 14) rapidly separated from pedestrian (Track 16) after 1.6 seconds, accelerating by 16.1 px/frame\u00b2 up to relative speed 10.8 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-11920",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.92,
+      "start_frame": 593,
+      "end_frame": 644,
+      "duration_frames": 12,
+      "duration_seconds": 0.48,
+      "participants": {
+        "person_track_id": 50,
+        "vehicle_track_id": 53
+      },
+      "interaction_id": "INT-0076",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 9.1527,
+        "person_max_speed": 13.8924,
+        "vehicle_avg_speed": 6.8531,
+        "vehicle_max_speed": 12.53,
+        "peak_relative_velocity": 12.5871,
+        "avg_relative_velocity": -0.5358,
+        "peak_relative_acceleration": 16.387,
+        "final_relative_velocity": 1.7151,
+        "final_relative_acceleration": -3.9463
+      },
+      "spatial_evidence": {
+        "min_distance": 126.2894,
+        "max_distance": 149.8933,
+        "avg_distance": 138.1734,
+        "final_distance": 144.0,
+        "distance_samples": 12
+      },
+      "explanation": "vehicle (Track 53) rapidly separated from pedestrian (Track 50) after 0.5 seconds, accelerating by 16.4 px/frame\u00b2 up to relative speed 12.6 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-12361",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9283,
+      "start_frame": 601,
+      "end_frame": 657,
+      "duration_frames": 17,
+      "duration_seconds": 0.68,
+      "participants": {
+        "person_track_id": 21,
+        "vehicle_track_id": 57
+      },
+      "interaction_id": "INT-0077",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.7825,
+        "person_max_speed": 11.1803,
+        "vehicle_avg_speed": 6.9301,
+        "vehicle_max_speed": 17.088,
+        "peak_relative_velocity": 8.1969,
+        "avg_relative_velocity": 0.1536,
+        "peak_relative_acceleration": 10.0264,
+        "final_relative_velocity": -2.369,
+        "final_relative_acceleration": -10.0264
+      },
+      "spatial_evidence": {
+        "min_distance": 60.0333,
+        "max_distance": 78.8543,
+        "avg_distance": 69.9155,
+        "final_distance": 76.4853,
+        "distance_samples": 17
+      },
+      "explanation": "vehicle (Track 57) rapidly separated from pedestrian (Track 21) after 0.7 seconds, accelerating by 10.0 px/frame\u00b2 up to relative speed 8.2 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-12691",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.91,
+      "start_frame": 622,
+      "end_frame": 667,
+      "duration_frames": 6,
+      "duration_seconds": 0.24,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 10
+      },
+      "interaction_id": "INT-0083",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 10.8872,
+        "person_max_speed": 18.1108,
+        "vehicle_avg_speed": 3.1272,
+        "vehicle_max_speed": 6.7082,
+        "peak_relative_velocity": 14.1849,
+        "avg_relative_velocity": 3.6612,
+        "peak_relative_acceleration": 24.0902,
+        "final_relative_velocity": 12.2146,
+        "final_relative_acceleration": 2.5253
+      },
+      "spatial_evidence": {
+        "min_distance": 127.3106,
+        "max_distance": 149.2146,
+        "avg_distance": 136.2532,
+        "final_distance": 149.2146,
+        "distance_samples": 6
+      },
+      "explanation": "vehicle (Track 10) rapidly separated from pedestrian (Track 17) after 0.2 seconds, accelerating by 24.1 px/frame\u00b2 up to relative speed 14.2 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-12819",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9733,
+      "start_frame": 588,
+      "end_frame": 671,
+      "duration_frames": 44,
+      "duration_seconds": 1.76,
+      "participants": {
+        "person_track_id": 53,
+        "vehicle_track_id": 55
+      },
+      "interaction_id": "INT-0074",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 9.8879,
+        "person_max_speed": 64.0078,
+        "vehicle_avg_speed": 7.9881,
+        "vehicle_max_speed": 22.4722,
+        "peak_relative_velocity": 34.0809,
+        "avg_relative_velocity": -2.2701,
+        "peak_relative_acceleration": 48.185,
+        "final_relative_velocity": 1.0902,
+        "final_relative_acceleration": 0.0618
+      },
+      "spatial_evidence": {
+        "min_distance": 86.0233,
+        "max_distance": 143.0035,
+        "avg_distance": 121.5083,
+        "final_distance": 88.1419,
+        "distance_samples": 19
+      },
+      "explanation": "vehicle (Track 55) rapidly separated from pedestrian (Track 53) after 1.8 seconds, accelerating by 48.2 px/frame\u00b2 up to relative speed 34.1 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-12822",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9517,
+      "start_frame": 601,
+      "end_frame": 671,
+      "duration_frames": 31,
+      "duration_seconds": 1.24,
+      "participants": {
+        "person_track_id": 52,
+        "vehicle_track_id": 56
+      },
+      "interaction_id": "INT-0079",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.9408,
+        "person_max_speed": 8.0623,
+        "vehicle_avg_speed": 3.811,
+        "vehicle_max_speed": 9.2195,
+        "peak_relative_velocity": 9.0351,
+        "avg_relative_velocity": 2.1629,
+        "peak_relative_acceleration": 8.1328,
+        "final_relative_velocity": 5.1831,
+        "final_relative_acceleration": 5.0183
+      },
+      "spatial_evidence": {
+        "min_distance": 85.1469,
+        "max_distance": 147.8716,
+        "avg_distance": 111.473,
+        "final_distance": 147.8716,
+        "distance_samples": 30
+      },
+      "explanation": "vehicle (Track 56) rapidly separated from pedestrian (Track 52) after 1.2 seconds, accelerating by 8.1 px/frame\u00b2 up to relative speed 9.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-12877",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 527,
+      "end_frame": 673,
+      "duration_frames": 107,
+      "duration_seconds": 4.28,
+      "participants": {
+        "person_track_id": 16,
+        "vehicle_track_id": 47
+      },
+      "interaction_id": "INT-0059",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.5078,
+        "person_max_speed": 8.0,
+        "vehicle_avg_speed": 2.7321,
+        "vehicle_max_speed": 29.4279,
+        "peak_relative_velocity": 13.4382,
+        "avg_relative_velocity": -0.2151,
+        "peak_relative_acceleration": 12.9204,
+        "final_relative_velocity": -4.4467,
+        "final_relative_acceleration": -0.2009
+      },
+      "spatial_evidence": {
+        "min_distance": 70.1783,
+        "max_distance": 132.5179,
+        "avg_distance": 110.2367,
+        "final_distance": 107.0701,
+        "distance_samples": 106
+      },
+      "explanation": "vehicle (Track 47) rapidly separated from pedestrian (Track 16) after 4.3 seconds, accelerating by 12.9 px/frame\u00b2 up to relative speed 13.4 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-12880",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.955,
+      "start_frame": 601,
+      "end_frame": 673,
+      "duration_frames": 33,
+      "duration_seconds": 1.32,
+      "participants": {
+        "person_track_id": 31,
+        "vehicle_track_id": 56
+      },
+      "interaction_id": "INT-0078",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.9194,
+        "person_max_speed": 12.0416,
+        "vehicle_avg_speed": 3.8853,
+        "vehicle_max_speed": 9.2195,
+        "peak_relative_velocity": 13.9656,
+        "avg_relative_velocity": 1.8115,
+        "peak_relative_acceleration": 15.6914,
+        "final_relative_velocity": 4.4686,
+        "final_relative_acceleration": 0.5084
+      },
+      "spatial_evidence": {
+        "min_distance": 82.0061,
+        "max_distance": 149.372,
+        "avg_distance": 101.1992,
+        "final_distance": 149.372,
+        "distance_samples": 32
+      },
+      "explanation": "vehicle (Track 56) rapidly separated from pedestrian (Track 31) after 1.3 seconds, accelerating by 15.7 px/frame\u00b2 up to relative speed 14.0 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-13001",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9083,
+      "start_frame": 635,
+      "end_frame": 679,
+      "duration_frames": 5,
+      "duration_seconds": 0.2,
+      "participants": {
+        "person_track_id": 47,
+        "vehicle_track_id": 16
+      },
+      "interaction_id": "INT-0091",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 5.7582,
+        "person_max_speed": 13.0384,
+        "vehicle_avg_speed": 2.7075,
+        "vehicle_max_speed": 4.4721,
+        "peak_relative_velocity": 14.3058,
+        "avg_relative_velocity": 4.9251,
+        "peak_relative_acceleration": 18.7613,
+        "final_relative_velocity": -4.4555,
+        "final_relative_acceleration": -18.7613
+      },
+      "spatial_evidence": {
+        "min_distance": 114.057,
+        "max_distance": 128.3628,
+        "avg_distance": 122.109,
+        "final_distance": 123.9072,
+        "distance_samples": 3
+      },
+      "explanation": "vehicle (Track 16) rapidly separated from pedestrian (Track 47) after 0.2 seconds, accelerating by 18.8 px/frame\u00b2 up to relative speed 14.3 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-13024",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9317,
+      "start_frame": 622,
+      "end_frame": 680,
+      "duration_frames": 19,
+      "duration_seconds": 0.76,
+      "participants": {
+        "person_track_id": 30,
+        "vehicle_track_id": 10
+      },
+      "interaction_id": "INT-0084",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.0443,
+        "person_max_speed": 20.0998,
+        "vehicle_avg_speed": 3.8503,
+        "vehicle_max_speed": 8.544,
+        "peak_relative_velocity": 10.734,
+        "avg_relative_velocity": -0.9174,
+        "peak_relative_acceleration": 8.2876,
+        "final_relative_velocity": 10.734,
+        "final_relative_acceleration": 8.2876
+      },
+      "spatial_evidence": {
+        "min_distance": 56.4624,
+        "max_distance": 89.3756,
+        "avg_distance": 68.4142,
+        "final_distance": 72.8629,
+        "distance_samples": 19
+      },
+      "explanation": "vehicle (Track 10) rapidly separated from pedestrian (Track 30) after 0.8 seconds, accelerating by 8.3 px/frame\u00b2 up to relative speed 10.7 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-13357",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 1.0,
+      "start_frame": 531,
+      "end_frame": 700,
+      "duration_frames": 130,
+      "duration_seconds": 5.2,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 30
+      },
+      "interaction_id": "INT-0062",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.2524,
+        "person_max_speed": 34.0,
+        "vehicle_avg_speed": 3.1496,
+        "vehicle_max_speed": 18.0278,
+        "peak_relative_velocity": 40.9277,
+        "avg_relative_velocity": -0.5249,
+        "peak_relative_acceleration": 62.1967,
+        "final_relative_velocity": -5.3571,
+        "final_relative_acceleration": -2.0326
+      },
+      "spatial_evidence": {
+        "min_distance": 57.8014,
+        "max_distance": 135.2036,
+        "avg_distance": 98.5753,
+        "final_distance": 57.8014,
+        "distance_samples": 87
+      },
+      "explanation": "vehicle (Track 30) rapidly separated from pedestrian (Track 10) after 5.2 seconds, accelerating by 62.2 px/frame\u00b2 up to relative speed 40.9 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-13360",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.98,
+      "start_frame": 613,
+      "end_frame": 700,
+      "duration_frames": 48,
+      "duration_seconds": 1.92,
+      "participants": {
+        "person_track_id": 10,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0081",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.5679,
+        "person_max_speed": 8.6023,
+        "vehicle_avg_speed": 2.7376,
+        "vehicle_max_speed": 12.2066,
+        "peak_relative_velocity": 9.5913,
+        "avg_relative_velocity": -0.6951,
+        "peak_relative_acceleration": 12.39,
+        "final_relative_velocity": 8.2459,
+        "final_relative_acceleration": 1.4552
+      },
+      "spatial_evidence": {
+        "min_distance": 113.2652,
+        "max_distance": 149.9367,
+        "avg_distance": 132.1529,
+        "final_distance": 135.3403,
+        "distance_samples": 22
+      },
+      "explanation": "vehicle (Track 17) rapidly separated from pedestrian (Track 10) after 1.9 seconds, accelerating by 12.4 px/frame\u00b2 up to relative speed 9.6 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-13399",
+      "event_type": "SUSPICIOUS_ENCOUNTER",
+      "confidence": 0.9883,
+      "start_frame": 617,
+      "end_frame": 703,
+      "duration_frames": 47,
+      "duration_seconds": 1.88,
+      "participants": {
+        "person_track_id": 31,
+        "vehicle_track_id": 47
+      },
+      "interaction_id": "INT-0082",
+      "supporting_sequence": [
+        "APPROACHING",
+        "RAPID_ACCELERATION",
+        "CLOSE_INTERACTION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.68,
+        "person_max_speed": 17.0,
+        "vehicle_avg_speed": 3.0327,
+        "vehicle_max_speed": 13.0384,
+        "peak_relative_velocity": 9.9799,
+        "avg_relative_velocity": -1.3758,
+        "peak_relative_acceleration": 9.0361,
+        "final_relative_velocity": -0.8362,
+        "final_relative_acceleration": 4.0163
+      },
+      "spatial_evidence": {
+        "min_distance": 72.0069,
+        "max_distance": 149.566,
+        "avg_distance": 94.0819,
+        "final_distance": 86.2786,
+        "distance_samples": 47
+      },
+      "explanation": "vehicle (Track 47) approached pedestrian (Track 31) for 1.9 seconds, remained within 72 pixels, accelerated by 9.0 px/frame\u00b2, and rapidly separated.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "SUSPICIOUS_ENCOUNTER",
+        "rule_priority": 5,
+        "matched_primitives": [
+          "APPROACHING",
+          "CLOSE_INTERACTION",
+          "RAPID_ACCELERATION"
+        ],
+        "rule_description": "Approach followed by close interaction and sudden acceleration. The approach-contact-accelerate pattern indicates potentially concerning behaviour."
+      }
+    },
+    {
+      "event_id": "EVT-13584",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.985,
+      "start_frame": 626,
+      "end_frame": 716,
+      "duration_frames": 51,
+      "duration_seconds": 2.04,
+      "participants": {
+        "person_track_id": 52,
+        "vehicle_track_id": 47
+      },
+      "interaction_id": "INT-0085",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 4.0005,
+        "person_max_speed": 14.0357,
+        "vehicle_avg_speed": 3.1119,
+        "vehicle_max_speed": 13.0384,
+        "peak_relative_velocity": 10.1209,
+        "avg_relative_velocity": -0.0724,
+        "peak_relative_acceleration": 12.1638,
+        "final_relative_velocity": 1.4372,
+        "final_relative_acceleration": 0.7842
+      },
+      "spatial_evidence": {
+        "min_distance": 112.6055,
+        "max_distance": 149.9667,
+        "avg_distance": 129.8606,
+        "final_distance": 146.4923,
+        "distance_samples": 49
+      },
+      "explanation": "vehicle (Track 47) rapidly separated from pedestrian (Track 52) after 2.0 seconds, accelerating by 12.2 px/frame\u00b2 up to relative speed 10.1 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-14169",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9467,
+      "start_frame": 683,
+      "end_frame": 750,
+      "duration_frames": 28,
+      "duration_seconds": 1.12,
+      "participants": {
+        "person_track_id": 56,
+        "vehicle_track_id": 58
+      },
+      "interaction_id": "INT-0092",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 6.27,
+        "person_max_speed": 17.0294,
+        "vehicle_avg_speed": 4.3824,
+        "vehicle_max_speed": 17.4929,
+        "peak_relative_velocity": 15.5047,
+        "avg_relative_velocity": -0.3128,
+        "peak_relative_acceleration": 24.7906,
+        "final_relative_velocity": 3.5669,
+        "final_relative_acceleration": 3.4502
+      },
+      "spatial_evidence": {
+        "min_distance": 118.3385,
+        "max_distance": 148.5194,
+        "avg_distance": 135.6103,
+        "final_distance": 140.6983,
+        "distance_samples": 26
+      },
+      "explanation": "vehicle (Track 58) rapidly separated from pedestrian (Track 56) after 1.1 seconds, accelerating by 24.8 px/frame\u00b2 up to relative speed 15.5 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-14171",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9217,
+      "start_frame": 698,
+      "end_frame": 750,
+      "duration_frames": 13,
+      "duration_seconds": 0.52,
+      "participants": {
+        "person_track_id": 17,
+        "vehicle_track_id": 58
+      },
+      "interaction_id": "INT-0094",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 1.8817,
+        "person_max_speed": 3.6056,
+        "vehicle_avg_speed": 5.2942,
+        "vehicle_max_speed": 17.4929,
+        "peak_relative_velocity": 5.3852,
+        "avg_relative_velocity": 1.234,
+        "peak_relative_acceleration": 7.5593,
+        "final_relative_velocity": 1.4294,
+        "final_relative_acceleration": -1.8632
+      },
+      "spatial_evidence": {
+        "min_distance": 101.5185,
+        "max_distance": 115.447,
+        "avg_distance": 107.9286,
+        "final_distance": 115.447,
+        "distance_samples": 12
+      },
+      "explanation": "vehicle (Track 58) rapidly separated from pedestrian (Track 17) after 0.5 seconds, accelerating by 7.6 px/frame\u00b2 up to relative speed 5.4 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-14202",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.908,
+      "start_frame": 686,
+      "end_frame": 752,
+      "duration_frames": 27,
+      "duration_seconds": 1.08,
+      "participants": {
+        "person_track_id": 52,
+        "vehicle_track_id": 31
+      },
+      "interaction_id": "INT-0093",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.0697,
+        "person_max_speed": 9.0554,
+        "vehicle_avg_speed": 5.292,
+        "vehicle_max_speed": 80.0,
+        "peak_relative_velocity": 5.5804,
+        "avg_relative_velocity": -0.6724,
+        "peak_relative_acceleration": 4.722,
+        "final_relative_velocity": -0.8398,
+        "final_relative_acceleration": 0.2618
+      },
+      "spatial_evidence": {
+        "min_distance": 58.5235,
+        "max_distance": 80.2309,
+        "avg_distance": 71.0318,
+        "final_distance": 58.5235,
+        "distance_samples": 27
+      },
+      "explanation": "vehicle (Track 31) rapidly separated from pedestrian (Track 52) after 1.1 seconds, accelerating by 4.7 px/frame\u00b2 up to relative speed 5.6 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-14415",
+      "event_type": "NORMAL_PASSING",
+      "confidence": 0.6696,
+      "start_frame": 699,
+      "end_frame": 770,
+      "duration_frames": 32,
+      "duration_seconds": 1.28,
+      "participants": {
+        "person_track_id": 56,
+        "vehicle_track_id": 17
+      },
+      "interaction_id": "INT-0095",
+      "supporting_sequence": [
+        "MOVING_AWAY",
+        "APPROACHING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 6.6974,
+        "person_max_speed": 19.2094,
+        "vehicle_avg_speed": 3.7829,
+        "vehicle_max_speed": 25.0799,
+        "peak_relative_velocity": 15.3474,
+        "avg_relative_velocity": -1.2769,
+        "peak_relative_acceleration": 20.3764,
+        "final_relative_velocity": -15.3474,
+        "final_relative_acceleration": -20.3764
+      },
+      "spatial_evidence": {
+        "min_distance": 118.4061,
+        "max_distance": 149.4824,
+        "avg_distance": 137.9707,
+        "final_distance": 118.4061,
+        "distance_samples": 20
+      },
+      "explanation": "vehicle (Track 17) approached pedestrian (Track 56) for 1.3 seconds, reached a minimum distance of 118 pixels, and departed without close interaction.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "NORMAL_PASSING",
+        "rule_priority": 0,
+        "matched_primitives": [
+          "APPROACHING",
+          "MOVING_AWAY"
+        ],
+        "rule_description": "Vehicle passes by a pedestrian without stopping. Characterised by an approach phase followed by departure, with no sustained close interaction."
+      }
+    },
+    {
+      "event_id": "EVT-14419",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9467,
+      "start_frame": 703,
+      "end_frame": 770,
+      "duration_frames": 28,
+      "duration_seconds": 1.12,
+      "participants": {
+        "person_track_id": 56,
+        "vehicle_track_id": 30
+      },
+      "interaction_id": "INT-0096",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 6.0987,
+        "person_max_speed": 15.2643,
+        "vehicle_avg_speed": 3.9368,
+        "vehicle_max_speed": 21.0238,
+        "peak_relative_velocity": 24.7971,
+        "avg_relative_velocity": -2.9015,
+        "peak_relative_acceleration": 23.4287,
+        "final_relative_velocity": 16.9925,
+        "final_relative_acceleration": 17.1229
+      },
+      "spatial_evidence": {
+        "min_distance": 61.2699,
+        "max_distance": 147.8986,
+        "avg_distance": 102.8098,
+        "final_distance": 78.2624,
+        "distance_samples": 25
+      },
+      "explanation": "vehicle (Track 30) rapidly separated from pedestrian (Track 56) after 1.1 seconds, accelerating by 23.4 px/frame\u00b2 up to relative speed 24.8 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-14677",
+      "event_type": "RAPID_ESCAPE",
+      "confidence": 0.9408,
+      "start_frame": 720,
+      "end_frame": 791,
+      "duration_frames": 32,
+      "duration_seconds": 1.28,
+      "participants": {
+        "person_track_id": 31,
+        "vehicle_track_id": 62
+      },
+      "interaction_id": "INT-0098",
+      "supporting_sequence": [
+        "RAPID_ACCELERATION",
+        "RAPID_SEPARATION"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 2.435,
+        "person_max_speed": 5.831,
+        "vehicle_avg_speed": 3.0726,
+        "vehicle_max_speed": 6.0828,
+        "peak_relative_velocity": 6.2249,
+        "avg_relative_velocity": 0.1903,
+        "peak_relative_acceleration": 6.5569,
+        "final_relative_velocity": 0.7684,
+        "final_relative_acceleration": 0.2151
+      },
+      "spatial_evidence": {
+        "min_distance": 65.9242,
+        "max_distance": 83.2166,
+        "avg_distance": 77.0777,
+        "final_distance": 82.3772,
+        "distance_samples": 32
+      },
+      "explanation": "vehicle (Track 62) rapidly separated from pedestrian (Track 31) after 1.3 seconds, accelerating by 6.6 px/frame\u00b2 up to relative speed 6.2 px/frame.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "RAPID_ESCAPE",
+        "rule_priority": 6,
+        "matched_primitives": [
+          "RAPID_ACCELERATION",
+          "RAPID_SEPARATION"
+        ],
+        "rule_description": "Sudden departure after an interaction. High acceleration combined with rapid increase in distance."
+      }
+    },
+    {
+      "event_id": "EVT-14786",
+      "event_type": "FOLLOWING_BEHAVIOUR",
+      "confidence": 0.8317,
+      "start_frame": 712,
+      "end_frame": 800,
+      "duration_frames": 49,
+      "duration_seconds": 1.96,
+      "participants": {
+        "person_track_id": 47,
+        "vehicle_track_id": 58
+      },
+      "interaction_id": "INT-0097",
+      "supporting_sequence": [
+        "PARALLEL_MOTION",
+        "FOLLOWING"
+      ],
+      "motion_evidence": {
+        "person_avg_speed": 3.5652,
+        "person_max_speed": 14.1421,
+        "vehicle_avg_speed": 2.353,
+        "vehicle_max_speed": 7.0711,
+        "peak_relative_velocity": 8.2452,
+        "avg_relative_velocity": -0.9279,
+        "peak_relative_acceleration": 7.2022,
+        "final_relative_velocity": -0.9797,
+        "final_relative_acceleration": -2.9386
+      },
+      "spatial_evidence": {
+        "min_distance": 102.1812,
+        "max_distance": 148.6775,
+        "avg_distance": 121.8039,
+        "final_distance": 104.1393,
+        "distance_samples": 49
+      },
+      "explanation": "vehicle (Track 58) followed pedestrian (Track 47) trajectory for 2.0 seconds with an average distance of 122 pixels.",
+      "is_tentative": false,
+      "metadata": {
+        "rule_event_type": "FOLLOWING_BEHAVIOUR",
+        "rule_priority": 2,
+        "matched_primitives": [
+          "FOLLOWING",
+          "PARALLEL_MOTION"
+        ],
+        "rule_description": "Sustained following pattern where the vehicle tracks the pedestrian's trajectory with high similarity."
+      }
     }
   ],
   "summary": {
-    "total_events": 10,
+    "total_events": 72,
     "events_by_type": {
-      "SUSPICIOUS_ENCOUNTER": 1,
-      "RAPID_ESCAPE": 7,
-      "CLOSE_ENCOUNTER": 2
+      "RAPID_ESCAPE": 52,
+      "FOLLOWING_BEHAVIOUR": 12,
+      "SUSPICIOUS_ENCOUNTER": 2,
+      "NORMAL_PASSING": 6
     }
   }
 }

@@ -585,35 +585,7 @@ def generate_architecture_outputs(
     plt.savefig(os.path.join(output_dir, "search_space_remaining.png"), dpi=300)
     plt.close()
 
-    # Figure 7: pipeline_efficiency_radar.png
-    categories = ['Frame Reduction', 'Processing Speed', 'Memory Efficiency', 'Evidence Retention', 'Event Specificity']
-    N = len(categories)
-
-    angles = [n / float(N) * 2 * math.pi for n in range(N)]
-    angles += angles[:1]
-
-    # Scores out of 10 for Config A vs Config D
-    cfgA_values = [1.0, 3.0, 5.0, 9.5, 2.0]
-    cfgD_values = [9.5, 8.5, 8.0, 9.0, 9.5]
-
-    cfgA_values += cfgA_values[:1]
-    cfgD_values += cfgD_values[:1]
-
-    plt.figure(figsize=(7, 7))
-    ax = plt.subplot(111, polar=True)
-    plt.xticks(angles[:-1], categories, size=10)
-
-    ax.plot(angles, cfgA_values, linewidth=2, linestyle='solid', label='Config A (YOLO Only)', color='#d62728')
-    ax.fill(angles, cfgA_values, '#d62728', alpha=0.25)
-
-    ax.plot(angles, cfgD_values, linewidth=2, linestyle='solid', label='Config D (Full Pipeline)', color='#2ca02c')
-    ax.fill(angles, cfgD_values, '#2ca02c', alpha=0.25)
-
-    plt.title('Pipeline Efficiency Radar Chart (Config A vs Config D)', fontsize=13, pad=20)
-    plt.legend(loc='upper right', bbox_to_anchor=(0.1, 0.1))
-    plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "pipeline_efficiency_radar.png"), dpi=300)
-    plt.close()
+    # (Former Figure 7, pipeline_efficiency_radar.png, plotted hand-typed scores and was removed.)
 
     # =========================================================================
     # PART 3 & 4 & 5 & 6: Markdown Reports
@@ -703,5 +675,4 @@ def generate_architecture_outputs(
 4. `runtime_breakdown.png` — Pie chart of per-stage computational contribution.
 5. `ablation_comparison.png` — Ablation performance comparison (Configs A–D).
 6. `search_space_remaining.png` — Retention ratio percentage per stage.
-7. `pipeline_efficiency_radar.png` — 5-axis radar chart comparing single-stage YOLO vs Full Pipeline.
 """)

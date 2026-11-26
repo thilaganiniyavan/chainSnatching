@@ -118,20 +118,34 @@ class STGCNRecognizer(AbstractActionRecognizer):
     Args:
         action_taxonomy: Custom list of action class names.
         model_version: Version label string.
+        weights_path: Checkpoint to load. Defaults to ``models/stgcn_coco17.pth``.
+            For evaluation, pass a cross-validation fold checkpoint that was
+            trained without the video being scored.
     """
+
+    DEFAULT_WEIGHTS_PATH = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "models", "stgcn_coco17.pth")
+    )
 
     def __init__(
         self,
         action_taxonomy: list[str] | None = None,
         model_version: str = "1.0.0",
+        weights_path: str | None = None,
     ) -> None:
         super().__init__(
             backend_name="ST-GCN",
             action_taxonomy=action_taxonomy,
         )
         self.model_version = model_version
+        self.weights_path = os.path.abspath(weights_path) if weights_path else self.DEFAULT_WEIGHTS_PATH
         self._model = None
         self._adj = None
+        explicit_weights = self.weights_path != self.DEFAULT_WEIGHTS_PATH
+        if explicit_weights and not os.path.exists(self.weights_path):
+            # An explicitly requested checkpoint must exist; silently falling
+            # back to another (or an untrained) model would invalidate evaluation.
+            raise FileNotFoundError(f"ST-GCN checkpoint not found: {self.weights_path}")
 
         if HAS_TORCH:
             try:
@@ -143,15 +157,17 @@ class STGCNRecognizer(AbstractActionRecognizer):
 
                 self.checkpoint_loaded = False
                 # Load trained checkpoint if available
-                weights_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "models", "stgcn_coco17.pth"))
+                weights_path = self.weights_path
                 if os.path.exists(weights_path):
                     try:
                         ckpt = torch.load(weights_path, map_location="cpu", weights_only=False)
                         state_dict = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
                         self._model.load_state_dict(state_dict)
                         self.checkpoint_loaded = True
-                    except Exception:
+                    except Exception as exc:
                         self.checkpoint_loaded = False
+                        if explicit_weights:
+                            raise RuntimeError(f"Failed to load ST-GCN checkpoint {weights_path}: {exc}") from exc
 
                 self._model.eval()
 
@@ -171,6 +187,8 @@ class STGCNRecognizer(AbstractActionRecognizer):
                     self._model = self._model.cuda()
                     self._adj = self._adj.cuda()
             except Exception:
+                if explicit_weights:
+                    raise
                 self._model = None
 
     def predict_action(self, sequence: SkeletonSequence) -> ActionResult:
@@ -246,6 +264,7 @@ class STGCNRecognizer(AbstractActionRecognizer):
                 "inference_mode": inference_source,
                 "neural_softmax_max": round(max_prob, 4),
                 "checkpoint_loaded": getattr(self, "checkpoint_loaded", False),
+                "checkpoint_path": self.weights_path,
             },
         )
 

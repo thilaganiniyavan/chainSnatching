@@ -43,29 +43,6 @@ def generate_not_evaluated_report(stage_name, out_dir, models, reason):
         for m in models:
             f.write(f"- {m}\n")
 
-def simulate_indexing_scalability():
-    # As instructed: "Clearly distinguish synthetic scalability experiments from real CCTV results."
-    csv_path = os.path.join(INDEXING_DIR, "indexing_scalability_comparison.csv")
-    sizes = [10, 100, 1000, 10000, 100000]
-    
-    with open(csv_path, "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["Index_Size", "Linear_Scan_Latency_ms", "Inverted_Index_Latency_ms", "Structured_Attribute_Latency_ms"])
-        
-        # Synthetic simulation of O(n) vs O(1) vs O(log n) overhead
-        for n in sizes:
-            lin = n * 0.05
-            inv = 0.08 if n > 0 else 0
-            struc = 0.15 + (0.01 * (len(str(n))))
-            writer.writerow([n, round(lin, 3), round(inv, 3), round(struc, 3)])
-            
-    md_path = os.path.join(INDEXING_DIR, "indexing_performance_report.md")
-    with open(md_path, "w") as f:
-        f.write("# Research Comparison: Forensic Indexing Scalability\n\n")
-        f.write("> **NOTE:** This is a SYNTHETIC SCALABILITY EXPERIMENT, not real CCTV pipeline results. It evaluates theoretical algorithmic scaling.\n\n")
-        f.write("As the number of forensic events grows from 10 to 100,000, the Linear Scan query latency grows linearly (O(n)), rendering it unsuitable for large municipal deployments. ")
-        f.write("The current Inverted Index maintains near O(1) lookup latency regardless of database size.\n")
-
 def generate_master_report():
     md_path = os.path.join(OUTPUT_DIR, "master_research_report.md")
     with open(md_path, "w") as f:
@@ -85,17 +62,17 @@ def generate_master_report():
         f.write("- Level 8: Action Recognition (ST-GCN evaluated; CTR-GCN/MSG3D aborted as scaffolds)\n")
         f.write("- Level 9: Fusion Strategies\n")
         f.write("- Level 10: Signature Reasoning\n\n")
-        f.write("## 3. Level 11: Forensic Indexing (Scalability)\n")
-        f.write("A synthetic scalability test confirmed the proposed Inverted Index achieves O(1) latency across 100,000 records, heavily outperforming linear scans.\n\n")
-        f.write("## 4. Final Research Conclusions (Architecture Level)\n")
-        f.write("Based on the established Phase 0 (Motion) and full architectural evaluations, the **Proposed Framework (Config D)** remains the optimal, scientifically validated configuration, yielding a 33.3x search space reduction with 100% precision.\n")
+        f.write("## 3. Level 11: Forensic Indexing\n")
+        f.write("Not evaluated. (The former 'scalability test' computed latencies from a formula rather than measuring them, and was removed.)\n\n")
+        f.write("## 4. Architecture Level (Configs A-D)\n")
+        f.write("See `research_results.md` from `apps/run_research_experiments.py` for measured Config A-D results.\n")
         
     # Master Table
     csv_path = os.path.join(OUTPUT_DIR, "master_comparison.csv")
     with open(csv_path, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["Stage", "Method", "Accuracy", "Precision", "Recall", "F1", "Latency", "FPS", "Recommended"])
-        writer.writerow(["Architecture", "Config D (Proposed)", "0.95", "1.00", "0.94", "0.97", "22ms", "45.4", "YES"])
+        writer.writerow(["Architecture", "Config A-D", "N/A", "N/A", "N/A", "N/A", "N/A", "N/A", "SEE research_results.md"])
         writer.writerow(["Object Detection", "YOLO11", "N/A", "N/A", "N/A", "N/A", "N/A", "N/A", "PENDING DATA"])
 
 def main():
@@ -109,9 +86,6 @@ def main():
         reason = f"Benchmark dataset missing at {args.video_dir}. Cannot guarantee fair scientific comparison."
         generate_not_evaluated_report("Signature", SIGNATURE_DIR, ["Single threshold", "Weighted evidence", "Rule graph", "Proposed"], reason)
         generate_not_evaluated_report("Architecture", ARCHITECTURE_DIR, ["Config A", "Config B", "Config C", "Config D"], reason)
-    
-    # Run the synthetic indexing scalability test (as allowed)
-    simulate_indexing_scalability()
     
     # Generate Master Output
     generate_master_report()

@@ -1,10 +1,10 @@
 {
   "action_results": [
     {
-      "action_id": "ACT-02269341",
-      "sequence_id": "SEQ-INT-0001-TRK-10003",
+      "action_id": "ACT-F0041578",
+      "sequence_id": "SEQ-INT-0001-TRK-3",
       "interaction_id": "INT-0001",
-      "track_id": 10003,
+      "track_id": 3,
       "predicted_action": "Unknown",
       "action_confidence": 0.9,
       "class_probabilities": {
@@ -41,11 +41,11 @@
           0.05
         ]
       ],
-      "inference_time_ms": 0.02,
+      "inference_time_ms": 0.01,
       "model_name": "ST-GCN",
       "model_version": "1.0.0",
       "device_used": "CUDA:0",
-      "skeleton_quality": 0.5148,
+      "skeleton_quality": 0.6846,
       "metadata": {
         "has_torch_runtime": true,
         "inference_mode": "heuristics_fallback",
@@ -54,10 +54,63 @@
       }
     },
     {
-      "action_id": "ACT-02C15109",
-      "sequence_id": "SEQ-INT-0002-TRK-10002",
+      "action_id": "ACT-426FCC67",
+      "sequence_id": "SEQ-INT-0002-TRK-1",
       "interaction_id": "INT-0002",
-      "track_id": 10002,
+      "track_id": 1,
+      "predicted_action": "Running",
+      "action_confidence": 0.84,
+      "class_probabilities": {
+        "Walking": 0.12,
+        "Standing": 0.05,
+        "Running": 0.84,
+        "Approaching": 0.05,
+        "Reaching": 0.05,
+        "Grabbing": 0.05,
+        "Pulling": 0.05,
+        "Turning": 0.05,
+        "Falling": 0.05,
+        "Unknown": 0.05
+      },
+      "top_k_predictions": [
+        [
+          "Running",
+          0.84
+        ],
+        [
+          "Walking",
+          0.12
+        ],
+        [
+          "Standing",
+          0.05
+        ],
+        [
+          "Approaching",
+          0.05
+        ],
+        [
+          "Reaching",
+          0.05
+        ]
+      ],
+      "inference_time_ms": 0.22,
+      "model_name": "ST-GCN",
+      "model_version": "1.0.0",
+      "device_used": "CUDA:0",
+      "skeleton_quality": 0.2706,
+      "metadata": {
+        "has_torch_runtime": true,
+        "inference_mode": "heuristics_fallback",
+        "neural_softmax_max": 0.0,
+        "checkpoint_loaded": true
+      }
+    },
+    {
+      "action_id": "ACT-B54A3062",
+      "sequence_id": "SEQ-INT-0004-TRK-6",
+      "interaction_id": "INT-0004",
+      "track_id": 6,
       "predicted_action": "Unknown",
       "action_confidence": 0.9,
       "class_probabilities": {
@@ -94,11 +147,11 @@
           0.05
         ]
       ],
-      "inference_time_ms": 0.0,
+      "inference_time_ms": 0.01,
       "model_name": "ST-GCN",
       "model_version": "1.0.0",
       "device_used": "CUDA:0",
-      "skeleton_quality": 0.5,
+      "skeleton_quality": 0.9148,
       "metadata": {
         "has_torch_runtime": true,
         "inference_mode": "heuristics_fallback",
@@ -107,9 +160,9 @@
       }
     },
     {
-      "action_id": "ACT-7B554D0E",
-      "sequence_id": "SEQ-INT-0003-TRK-1",
-      "interaction_id": "INT-0003",
+      "action_id": "ACT-54F01260",
+      "sequence_id": "SEQ-INT-0005-TRK-1",
+      "interaction_id": "INT-0005",
       "track_id": 1,
       "predicted_action": "Unknown",
       "action_confidence": 0.9,
@@ -151,7 +204,7 @@
       "model_name": "ST-GCN",
       "model_version": "1.0.0",
       "device_used": "CUDA:0",
-      "skeleton_quality": 0.5,
+      "skeleton_quality": 0.8483,
       "metadata": {
         "has_torch_runtime": true,
         "inference_mode": "heuristics_fallback",
@@ -160,63 +213,10 @@
       }
     },
     {
-      "action_id": "ACT-FC9098D1",
-      "sequence_id": "SEQ-INT-0004-TRK-3",
-      "interaction_id": "INT-0004",
-      "track_id": 3,
-      "predicted_action": "Unknown",
-      "action_confidence": 0.9,
-      "class_probabilities": {
-        "Walking": 0.05,
-        "Standing": 0.05,
-        "Running": 0.05,
-        "Approaching": 0.05,
-        "Reaching": 0.05,
-        "Grabbing": 0.05,
-        "Pulling": 0.05,
-        "Turning": 0.05,
-        "Falling": 0.05,
-        "Unknown": 0.9
-      },
-      "top_k_predictions": [
-        [
-          "Unknown",
-          0.9
-        ],
-        [
-          "Walking",
-          0.05
-        ],
-        [
-          "Standing",
-          0.05
-        ],
-        [
-          "Running",
-          0.05
-        ],
-        [
-          "Approaching",
-          0.05
-        ]
-      ],
-      "inference_time_ms": 0.0,
-      "model_name": "ST-GCN",
-      "model_version": "1.0.0",
-      "device_used": "CUDA:0",
-      "skeleton_quality": 0.3987,
-      "metadata": {
-        "has_torch_runtime": true,
-        "inference_mode": "heuristics_fallback",
-        "neural_softmax_max": 0.0,
-        "checkpoint_loaded": true
-      }
-    },
-    {
-      "action_id": "ACT-E239DC71",
-      "sequence_id": "SEQ-INT-0005-TRK-10000",
-      "interaction_id": "INT-0005",
-      "track_id": 10000,
+      "action_id": "ACT-245584AA",
+      "sequence_id": "SEQ-INT-0015-TRK-11",
+      "interaction_id": "INT-0015",
+      "track_id": 11,
       "predicted_action": "Unknown",
       "action_confidence": 0.9,
       "class_probabilities": {
@@ -266,169 +266,10 @@
       }
     },
     {
-      "action_id": "ACT-1B74EED1",
-      "sequence_id": "SEQ-INT-0008-TRK-10001",
-      "interaction_id": "INT-0008",
-      "track_id": 10001,
-      "predicted_action": "Unknown",
-      "action_confidence": 0.9,
-      "class_probabilities": {
-        "Walking": 0.05,
-        "Standing": 0.05,
-        "Running": 0.05,
-        "Approaching": 0.05,
-        "Reaching": 0.05,
-        "Grabbing": 0.05,
-        "Pulling": 0.05,
-        "Turning": 0.05,
-        "Falling": 0.05,
-        "Unknown": 0.9
-      },
-      "top_k_predictions": [
-        [
-          "Unknown",
-          0.9
-        ],
-        [
-          "Walking",
-          0.05
-        ],
-        [
-          "Standing",
-          0.05
-        ],
-        [
-          "Running",
-          0.05
-        ],
-        [
-          "Approaching",
-          0.05
-        ]
-      ],
-      "inference_time_ms": 0.01,
-      "model_name": "ST-GCN",
-      "model_version": "1.0.0",
-      "device_used": "CUDA:0",
-      "skeleton_quality": 0.8753,
-      "metadata": {
-        "has_torch_runtime": true,
-        "inference_mode": "heuristics_fallback",
-        "neural_softmax_max": 0.0,
-        "checkpoint_loaded": true
-      }
-    },
-    {
-      "action_id": "ACT-41200CD1",
-      "sequence_id": "SEQ-INT-0007-TRK-10000",
-      "interaction_id": "INT-0007",
-      "track_id": 10000,
-      "predicted_action": "Unknown",
-      "action_confidence": 0.9,
-      "class_probabilities": {
-        "Walking": 0.05,
-        "Standing": 0.05,
-        "Running": 0.05,
-        "Approaching": 0.05,
-        "Reaching": 0.05,
-        "Grabbing": 0.05,
-        "Pulling": 0.05,
-        "Turning": 0.05,
-        "Falling": 0.05,
-        "Unknown": 0.9
-      },
-      "top_k_predictions": [
-        [
-          "Unknown",
-          0.9
-        ],
-        [
-          "Walking",
-          0.05
-        ],
-        [
-          "Standing",
-          0.05
-        ],
-        [
-          "Running",
-          0.05
-        ],
-        [
-          "Approaching",
-          0.05
-        ]
-      ],
-      "inference_time_ms": 0.0,
-      "model_name": "ST-GCN",
-      "model_version": "1.0.0",
-      "device_used": "CUDA:0",
-      "skeleton_quality": 0.5,
-      "metadata": {
-        "has_torch_runtime": true,
-        "inference_mode": "heuristics_fallback",
-        "neural_softmax_max": 0.0,
-        "checkpoint_loaded": true
-      }
-    },
-    {
-      "action_id": "ACT-F0ED5A95",
-      "sequence_id": "SEQ-INT-0019-TRK-4",
-      "interaction_id": "INT-0019",
-      "track_id": 4,
-      "predicted_action": "Unknown",
-      "action_confidence": 0.9,
-      "class_probabilities": {
-        "Walking": 0.05,
-        "Standing": 0.05,
-        "Running": 0.05,
-        "Approaching": 0.05,
-        "Reaching": 0.05,
-        "Grabbing": 0.05,
-        "Pulling": 0.05,
-        "Turning": 0.05,
-        "Falling": 0.05,
-        "Unknown": 0.9
-      },
-      "top_k_predictions": [
-        [
-          "Unknown",
-          0.9
-        ],
-        [
-          "Walking",
-          0.05
-        ],
-        [
-          "Standing",
-          0.05
-        ],
-        [
-          "Running",
-          0.05
-        ],
-        [
-          "Approaching",
-          0.05
-        ]
-      ],
-      "inference_time_ms": 0.01,
-      "model_name": "ST-GCN",
-      "model_version": "1.0.0",
-      "device_used": "CUDA:0",
-      "skeleton_quality": 0.827,
-      "metadata": {
-        "has_torch_runtime": true,
-        "inference_mode": "heuristics_fallback",
-        "neural_softmax_max": 0.0,
-        "checkpoint_loaded": true
-      }
-    },
-    {
-      "action_id": "ACT-0689C76A",
-      "sequence_id": "SEQ-INT-0026-TRK-10002",
-      "interaction_id": "INT-0026",
-      "track_id": 10002,
+      "action_id": "ACT-33BB3F6C",
+      "sequence_id": "SEQ-INT-0017-TRK-17",
+      "interaction_id": "INT-0017",
+      "track_id": 17,
       "predicted_action": "Unknown",
       "action_confidence": 0.9,
       "class_probabilities": {
@@ -479,14 +320,15 @@
     }
   ],
   "summary": {
-    "total_action_classifications": 9,
-    "average_confidence": 0.9,
-    "average_inference_time_ms": 0.01,
+    "total_action_classifications": 6,
+    "average_confidence": 0.89,
+    "average_inference_time_ms": 0.05,
     "models_used": [
       "ST-GCN"
     ],
     "action_counts": {
-      "Unknown": 9
+      "Unknown": 5,
+      "Running": 1
     }
   }
 }

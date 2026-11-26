@@ -199,15 +199,12 @@ def run_experiments(dataset_exists, state):
                     state["not_evaluated"].append(exp_id)
                     stats["NOT_EVALUATED"] += 1
                 elif stage == "Forensic Indexing" and meta.get("synthetic_only"):
-                    # Level 16: Scalability is explicitly allowed to run synthetically
-                    # This acts as the execution block for indexing scalability.
-                    # We just record NOT_EVALUATED here because we write a separate scalable test for it usually, 
-                    # but since it's the master table, we record it as synthetic.
-                    result["status"] = "COMPLETED"
-                    result["reason"] = "Synthetic Scalability Evaluation"
-                    result["latency_ms"] = 0.08 if method == "Inverted index" else 500.0
-                    state["completed"].append(exp_id)
-                    stats["COMPLETED"] += 1
+                    # Previously recorded as COMPLETED with hardcoded latencies
+                    # (0.08 ms vs 500 ms) that were never measured. No benchmark exists yet.
+                    result["status"] = "NOT_EVALUATED"
+                    result["reason"] = "No measured indexing benchmark implemented"
+                    state["not_evaluated"].append(exp_id)
+                    stats["NOT_EVALUATED"] += 1
                 elif not dataset_exists:
                     result["status"] = "NOT_EVALUATED"
                     result["reason"] = "Missing actual dataset (Fabrication strictly prohibited)"

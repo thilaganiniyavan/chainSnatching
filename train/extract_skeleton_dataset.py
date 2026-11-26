@@ -277,11 +277,16 @@ def main():
     for cls_name, count in sorted(label_counts.items(), key=lambda x: x[1], reverse=True):
         print(f"   • {cls_name:<15}: {count:4d} samples ({count / len(y) * 100:.1f}%)")
 
+    # Save the source video of every window so training/evaluation can be split
+    # by VIDEO (cross-validation) instead of by window, which leaks test videos.
     np.savez_compressed(
         args.output,
         X=X,
         y=y,
         taxonomy=ACTION_TAXONOMY,
+        video=np.array([m["video"] for m in all_meta]),
+        track_id=np.array([m["track_id"] for m in all_meta], dtype=np.int64),
+        is_snatch=np.array([int(m["is_snatch"]) for m in all_meta], dtype=np.int64),
     )
     print(f"\n Saved dataset to: {os.path.abspath(args.output)} ({os.path.getsize(args.output) / 1024:.1f} KB)\n")
 

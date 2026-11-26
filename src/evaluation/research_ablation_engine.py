@@ -1,175 +1,295 @@
-"""Research Comparison & Ablation Engine — automated scientific benchmarking.
+"""Research Comparison & Ablation Engine — live benchmarking on Snatch 1.0.
 
-Executes:
-1. Configuration A (Baseline: Raw Video -> YOLO -> Tracking -> Pose -> Action -> Snatch Signature)
+Executes, on real videos only:
+1. Configuration A (Baseline: YOLO + Tracking + spatial proximity)
 2. Configuration B (+ Motion Triage)
 3. Configuration C (+ Behaviour Graph)
-4. Configuration D (Proposed 13-Stage Framework)
-5. 10 Single-Component Ablation Study Variants
+4. Configuration D (Proposed full pipeline)
+5. Single-component ablation variants of Config D
 
-Computes:
-- Precision, Recall, F1, Accuracy, ROC-AUC, FPR, FNR, TPR, Latency, FPS, Frame Reduction %, RAM, CPU, GPU
-- Statistical significance (t-tests, 95% CIs, Cohen's d effect sizes)
+Every number in the exported CSVs, figures and report is computed from the
+per-video pipeline decisions recorded in this run (or a cache produced by an
+identical run). Nothing is simulated or hardcoded: if no video was evaluated,
+:meth:`ResearchAblationEngine.export_all` raises instead of inventing results.
 
-Generates:
-- comparison_results.csv
-- ablation_results.csv
-- statistical_analysis.csv
-- pipeline_comparison.csv
-- performance_summary.csv
-- 17 publication-quality figures
-- reproducibility_config.json
-- research_results.md (Comprehensive Research Discussion)
+Statistics:
+- Dataset-level precision / recall / F1 / accuracy / ROC-AUC with Wilson 95% CIs
+- Exact McNemar test (paired, per-video correctness) of each configuration vs Config D
+- Ablations are compared against Config D *on the same video subset*
+
+Outputs:
+- comparison_results.csv, ablation_results.csv, statistical_analysis.csv
+- pipeline_comparison.csv, performance_summary.csv
+- figures/*.png (all derived from measured data)
+- reproducibility_config.json, research_results.md
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
+import math
 import os
 import platform
+import random
+import subprocess
 import time
 from collections import defaultdict
-from typing import Any, Dict, List
+from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from src.evaluation.statistical_analyzer import StatisticalAnalyzer
-from src.evaluation.system_monitor import SystemResourceMonitor
+from src.evaluation.dataset_labels import filter_labelled, is_incident_video
 from src.evaluation.research_live_evaluator import (
     ABLATION_SPECS,
     CONFIG_SPECS,
+    POSITIVE_THRESHOLD,
     LiveResearchEvaluator,
+    classification_metrics,
     discover_snatch_videos,
-    is_incident_video,
 )
+from src.evaluation.stgcn_folds import DEFAULT_FOLD_MAP
 
 
-CONFIG_NAMES = [
-    "Config A (Baseline)",
-    "Config B (+ Motion Triage)",
-    "Config C (+ Behaviour Graph)",
-    "Config D (Proposed Framework)",
+CONFIG_NAMES = [spec.name for spec in CONFIG_SPECS]
+ABLATION_VARIANTS = [spec.name for spec in ABLATION_SPECS]
+PROPOSED = "Config D (Proposed Framework)"
+CACHE_VERSION = 2
+
+# Per-video fields recorded for every configuration / ablation run.
+ROW_FIELDS = [
+    "run_name",
+    "video_name",
+    "ground_truth_positive",
+    "predicted_positive",
+    "decision_score",
+    "correct",
+    "evidence_completeness",
+    "latency_ms",
+    "fps",
+    "frame_reduction_pct",
+    "processed_frames",
+    "total_frames",
+    "elapsed_seconds",
+    "ram_mb",
+    "cpu_pct",
+    "gpu_mb",
+    "stgcn_checkpoint",
+    "error",
 ]
 
-ABLATION_VARIANTS = [
-    "Ablation: Motion Triage Removed",
-    "Ablation: Semantic Filtering Removed",
-    "Ablation: Behaviour Graph Removed",
-    "Ablation: ROI Selection Removed",
-    "Ablation: Pose Estimation Removed",
-    "Ablation: Behaviour Fusion Removed",
-    "Ablation: Action Recognition Removed",
-    "Ablation: Relationship Engine Removed",
-    "Ablation: Interaction Manager Removed",
-    "Ablation: Forensic Indexing Removed",
-]
 
+# ==============================================================================
+# Statistics helpers
+# ==============================================================================
+
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score 95% CI for a binomial proportion (robust for small n)."""
+    if n <= 0:
+        return 0.0, 1.0
+    p = successes / n
+    denom = 1.0 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)
+
+
+def mcnemar_exact(correct_a: list[int], correct_b: list[int]) -> dict[str, Any]:
+    """Exact (binomial) McNemar test on paired per-video correctness.
+
+    ``b`` = videos A got right and B got wrong; ``c`` = the reverse.
+    Two-sided p-value = 2 * P(X <= min(b, c)), X ~ Binomial(b + c, 0.5).
+    """
+    b = sum(1 for x, y in zip(correct_a, correct_b) if x == 1 and y == 0)
+    c = sum(1 for x, y in zip(correct_a, correct_b) if x == 0 and y == 1)
+    n = b + c
+    if n == 0:
+        p_value = 1.0
+    else:
+        k = min(b, c)
+        tail = sum(math.comb(n, i) for i in range(k + 1)) / (2 ** n)
+        p_value = min(1.0, 2.0 * tail)
+    return {"b_only_first_correct": b, "c_only_second_correct": c, "p_value": round(p_value, 6)}
+
+
+def roc_points(y_true: list[int], y_score: list[float]) -> tuple[np.ndarray, np.ndarray]:
+    """Empirical ROC curve (FPR, TPR) from per-video decision scores."""
+    y = np.asarray(y_true, dtype=float)
+    s = np.asarray(y_score, dtype=float)
+    thresholds = np.unique(s)[::-1]
+    n_pos, n_neg = max(1.0, y.sum()), max(1.0, (1 - y).sum())
+    fpr, tpr = [0.0], [0.0]
+    for t in thresholds:
+        pred = s >= t
+        tpr.append(float((pred & (y == 1)).sum() / n_pos))
+        fpr.append(float((pred & (y == 0)).sum() / n_neg))
+    fpr.append(1.0)
+    tpr.append(1.0)
+    return np.asarray(fpr), np.asarray(tpr)
+
+
+def pr_points(y_true: list[int], y_score: list[float]) -> tuple[np.ndarray, np.ndarray]:
+    """Empirical precision-recall curve (recall, precision) from decision scores."""
+    y = np.asarray(y_true, dtype=float)
+    s = np.asarray(y_score, dtype=float)
+    n_pos = max(1.0, y.sum())
+    recall, precision = [], []
+    for t in np.unique(s)[::-1]:
+        pred = s >= t
+        tp = float((pred & (y == 1)).sum())
+        recall.append(tp / n_pos)
+        precision.append(tp / max(1.0, float(pred.sum())))
+    return np.asarray(recall), np.asarray(precision)
+
+
+def stratified_sample(videos: list[str], n: int, seed: int) -> list[str]:
+    """Seeded random sample of ``n`` videos preserving the positive/negative ratio.
+
+    Each class present gets at least one video. Selection is random (seeded),
+    never by filename, so no subset can be hand-picked.
+    """
+    if n <= 0 or n >= len(videos):
+        return list(videos)
+    rng = random.Random(seed)
+    pos = sorted(v for v in videos if is_incident_video(v))
+    neg = sorted(v for v in videos if not is_incident_video(v))
+    n_neg = round(n * len(neg) / len(videos))
+    if neg:
+        n_neg = min(len(neg), max(1, n_neg))
+    if pos:
+        n_neg = min(n_neg, n - 1)
+    n_pos = min(len(pos), n - n_neg)
+    return sorted(rng.sample(pos, n_pos) + rng.sample(neg, n_neg))
+
+
+def _git_commit() -> str:
+    """Current git commit (with '-dirty' if uncommitted changes), or 'unknown'."""
+    try:
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        commit = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+        return f"{commit}-dirty" if (commit and dirty) else (commit or "unknown")
+    except Exception:
+        return "unknown"
+
+
+# ==============================================================================
+# Engine
+# ==============================================================================
 
 class ResearchAblationEngine:
-    """Engine executing experimental configurations, ablations, statistical testing, and report generation.
+    """Run Configs A–D and ablations live, then export measured results only.
 
     Args:
         output_dir: Output directory path.
-        seed: Random seed for reproducibility.
+        seed: Random seed (used only for stratified video sub-sampling).
     """
 
     def __init__(self, output_dir: str = "outputs/research_experiments", seed: int = 42) -> None:
         self.output_dir = output_dir
         self.seed = seed
-        self.monitor = SystemResourceMonitor()
-
         self.config_results: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.ablation_results: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.dataset_metrics: dict[str, dict[str, Any]] = {}
-        self.evaluation_mode: str = "uninitialized"
         self.evaluated_videos: list[str] = []
+        self.ablation_videos: list[str] = []
+        self.run_settings: dict[str, Any] = {}
 
-    def record_config_run(
-        self,
-        config_name: str,
-        video_name: str,
-        precision: float,
-        recall: float,
-        f1: float,
-        accuracy: float,
-        roc_auc: float,
-        fpr: float,
-        fnr: float,
-        tpr: float,
-        latency_ms: float,
-        fps: float,
-        frame_reduction_pct: float,
-        ram_mb: float,
-        cpu_pct: float,
-        gpu_mb: float,
-        signature_score: float,
-        evidence_completeness: float,
-    ) -> dict[str, Any]:
-        """Record evaluation metrics for a specific configuration run."""
-        record = {
-            "config_name": config_name,
-            "video_name": video_name,
-            "precision": round(precision, 4),
-            "recall": round(recall, 4),
-            "f1_score": round(f1, 4),
-            "accuracy": round(accuracy, 4),
-            "roc_auc": round(roc_auc, 4),
-            "fpr": round(fpr, 4),
-            "fnr": round(fnr, 4),
-            "tpr": round(tpr, 4),
-            "latency_ms": round(latency_ms, 2),
-            "fps": round(fps, 1),
-            "frame_reduction_pct": round(frame_reduction_pct, 1),
-            "ram_mb": round(ram_mb, 1),
-            "cpu_pct": round(cpu_pct, 1),
-            "gpu_mb": round(gpu_mb, 1),
-            "signature_score": round(signature_score, 4),
-            "evidence_completeness": round(evidence_completeness, 4),
-        }
-        self.config_results[config_name].append(record)
-        return record
+    # ------------------------------------------------------------------
+    # Recording
+    # ------------------------------------------------------------------
 
-    def record_ablation_run(
-        self,
-        ablation_name: str,
-        video_name: str,
-        precision: float,
-        recall: float,
-        f1: float,
-        roc_auc: float,
-        latency_ms: float,
-        fps: float,
-        frame_reduction_pct: float,
-        ram_mb: float,
-        signature_score: float,
-    ) -> dict[str, Any]:
-        """Record evaluation metrics for an ablation study run."""
-        record = {
-            "ablation_name": ablation_name,
-            "video_name": video_name,
-            "precision": round(precision, 4),
-            "recall": round(recall, 4),
-            "f1_score": round(f1, 4),
-            "roc_auc": round(roc_auc, 4),
-            "latency_ms": round(latency_ms, 2),
-            "fps": round(fps, 1),
-            "frame_reduction_pct": round(frame_reduction_pct, 1),
-            "ram_mb": round(ram_mb, 1),
-            "signature_score": round(signature_score, 4),
-        }
-        self.ablation_results[ablation_name].append(record)
-        return record
+    @staticmethod
+    def _row_from_live(run_name: str, live: dict[str, Any]) -> dict[str, Any]:
+        row = {field: live.get(field, "") for field in ROW_FIELDS}
+        row["run_name"] = run_name
+        row["error"] = live.get("error", "")
+        return row
 
-    def load_live_evaluation_results(self, eval_csv_path: str = "outputs/evaluation_results/pipeline_statistics.csv") -> bool:
-        """Deprecated: pipeline_statistics.csv is runtime-only and is not used for Config A–D F1.
+    def record_run(self, run_name: str, live_row: dict[str, Any], ablation: bool = False) -> dict[str, Any]:
+        """Record one per-video live result under a configuration or ablation."""
+        row = self._row_from_live(run_name, live_row)
+        (self.ablation_results if ablation else self.config_results)[run_name].append(row)
+        return row
 
-        Config A–D must be scored by :meth:`run_live_experiments` on Snatch 1.0 videos.
-        """
-        return False
+    # ------------------------------------------------------------------
+    # Cache (only reused when the run settings are identical)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _fingerprint(videos: list[str], settings: dict[str, Any]) -> str:
+        video_ids = []
+        for v in sorted(videos):
+            size = os.path.getsize(v) if os.path.exists(v) else -1
+            video_ids.append(f"{os.path.basename(v)}:{size}:{int(is_incident_video(v))}")
+        payload = json.dumps({"videos": video_ids, "settings": settings, "v": CACHE_VERSION}, sort_keys=True)
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+    def _load_cache(self, cache_path: str, fingerprint: str) -> bool:
+        if not os.path.exists(cache_path):
+            return False
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                cached = json.load(f)
+        except Exception:
+            return False
+        if cached.get("fingerprint") != fingerprint:
+            print(
+                "Ignoring config cache: it was produced with different videos/settings "
+                "(or by an older version of this engine). Re-running Configs A–D.\n"
+            )
+            return False
+        self.config_results = defaultdict(list, cached["config_results"])
+        for name, metrics in cached["dataset_metrics"].items():
+            self.dataset_metrics[name] = metrics
+        print(f"Loaded Configs A–D from cache (fingerprint {fingerprint}, git {cached.get('git_commit', '?')}).\n")
+        return True
+
+    def _save_cache(self, cache_path: str, fingerprint: str) -> None:
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "fingerprint": fingerprint,
+                    "git_commit": self.run_settings.get("git_commit"),
+                    "settings": self.run_settings,
+                    "config_results": dict(self.config_results),
+                    "dataset_metrics": {k: self.dataset_metrics[k] for k in CONFIG_NAMES if k in self.dataset_metrics},
+                },
+                f,
+                indent=2,
+            )
+
+    # ------------------------------------------------------------------
+    # Live execution
+    # ------------------------------------------------------------------
+
+    def _run_spec(self, evaluator: LiveResearchEvaluator, spec, videos: list[str], max_frames, ablation: bool) -> None:
+        print(f"=== {spec.name} ===")
+        rows, metrics = evaluator.evaluate_spec_on_videos(
+            spec,
+            videos,
+            progress_callback=lambda i, n, p, name=spec.name: print(f"  [{name}] {i}/{n} {os.path.basename(p)}"),
+            max_frames=max_frames,
+        )
+        self.dataset_metrics[spec.name] = metrics
+        for row in rows:
+            self.record_run(spec.name, row, ablation=ablation)
+        failed = metrics.get("n_failed", 0)
+        print(
+            f"  F1={metrics['f1_score']:.3f}  P={metrics['precision']:.3f}  R={metrics['recall']:.3f}  "
+            f"Acc={metrics['accuracy']:.3f}  AUC={metrics['roc_auc']:.3f}  "
+            f"(TP={metrics['tp']} FP={metrics['fp']} FN={metrics['fn']} TN={metrics['tn']}"
+            f"{f', FAILED={failed}' if failed else ''})\n"
+        )
 
     def run_live_experiments(
         self,
@@ -183,34 +303,66 @@ class ResearchAblationEngine:
         pose_backend: str = "mediapipe",
         action_backend: str = "stgcn",
         fusion_strategy: str = "weighted_confidence",
+        use_cache: bool = True,
+        normal_max_seconds: float | None = 30.0,
+        stgcn_fold_map: str | None = DEFAULT_FOLD_MAP,
+        allow_leaked_stgcn: bool = False,
     ) -> bool:
-        """Process Snatch 1.0 videos through Configs A–D (and optional ablations).
+        """Process labelled Snatch 1.0 videos through Configs A–D (and ablations).
 
-        Ground-truth labels come from dataset folders (Snatch Theft vs Normal).
-        Returns True if at least one video was evaluated.
+        Ground truth comes only from dataset folders (Snatch Theft vs Normal).
+        Sub-sampling (``max_videos`` / ``max_ablation_videos``) is a seeded,
+        stratified random sample. Returns True if at least one video was evaluated.
         """
-        videos = list(video_paths) if video_paths else discover_snatch_videos(dataset_paths)
+        videos = filter_labelled(video_paths) if video_paths else discover_snatch_videos(dataset_paths)
         if not videos:
             return False
 
         if max_videos and len(videos) > max_videos:
-            pos = [v for v in videos if is_incident_video(v)]
-            neg = [v for v in videos if not is_incident_video(v)]
-            # Prioritize clear daylight normal videos over dark night CCTV videos
-            day_normal = [v for v in neg if any(d in os.path.basename(v) for d in ("s_15", "s_18", "s_20", "s_23", "s_24"))]
-            night_normal = [v for v in neg if v not in day_normal]
-            neg_ordered = day_normal + night_normal
-
-            n_neg = max(1, max_videos // 3) if neg else 0
-            n_pos = max(1, max_videos - n_neg) if pos else 0
-            videos = pos[:n_pos] + neg_ordered[:n_neg]
-            print(f"Limiting research live evaluation to a balanced sample of {len(videos)} video(s) ({len(pos[:n_pos])} Snatch Theft, {len(neg_ordered[:n_neg])} Normal)...")
+            videos = stratified_sample(videos, max_videos, self.seed)
+            print(f"Evaluating a seeded stratified random sample of {len(videos)} video(s) (seed={self.seed}).")
 
         self.config_results.clear()
         self.ablation_results.clear()
         self.dataset_metrics.clear()
         self.evaluated_videos = [os.path.basename(v) for v in videos]
-        self.evaluation_mode = "live_snatch_1.0"
+
+        # The ST-GCN must be scored with cross-validation fold models; the default
+        # checkpoint was trained on every evaluated video (train/test leakage).
+        uses_stgcn = action_backend.lower() == "stgcn" and any(s.use_action for s in CONFIG_SPECS + ABLATION_SPECS)
+        fold_map_sha = None
+        if uses_stgcn:
+            if stgcn_fold_map and os.path.exists(stgcn_fold_map):
+                with open(stgcn_fold_map, "rb") as f:
+                    fold_map_sha = hashlib.sha256(f.read()).hexdigest()[:16]
+            elif not allow_leaked_stgcn:
+                raise RuntimeError(
+                    f"ST-GCN fold map not found at '{stgcn_fold_map}'. The default ST-GCN checkpoint was trained on "
+                    "the evaluated videos, so Config D results would be leaked. Run "
+                    "train/extract_skeleton_dataset.py and train/train_stgcn_cv.py first "
+                    "(or pass allow_leaked_stgcn=True to run anyway, NOT valid for reporting)."
+                )
+            else:
+                stgcn_fold_map = None
+        else:
+            stgcn_fold_map = None
+
+        self.run_settings = {
+            "stgcn_fold_map": stgcn_fold_map,
+            "stgcn_fold_map_sha256": fold_map_sha,
+            "stgcn_leaked_checkpoint": bool(uses_stgcn and not stgcn_fold_map),
+            "max_frames": max_frames,
+            "normal_max_seconds": normal_max_seconds,
+            "pose_backend": pose_backend,
+            "action_backend": action_backend,
+            "fusion_strategy": fusion_strategy,
+            "decision_threshold": POSITIVE_THRESHOLD,
+            "configs": CONFIG_NAMES,
+            "seed": self.seed,
+        }
+        fingerprint = self._fingerprint(videos, self.run_settings)
+        self.run_settings["git_commit"] = _git_commit()
+        self.run_settings["fingerprint"] = fingerprint
 
         os.makedirs(self.output_dir, exist_ok=True)
         cache_path = os.path.join(self.output_dir, "config_cache.json")
@@ -220,169 +372,84 @@ class ResearchAblationEngine:
             action_backend=action_backend,
             fusion_strategy=fusion_strategy,
             max_frames=max_frames,
+            normal_max_seconds=normal_max_seconds,
+            stgcn_fold_map=stgcn_fold_map,
         )
 
-        # Check if we should load Config A-D from cache
-        loaded_from_cache = False
-        if only_ablations or os.path.exists(cache_path):
-            if os.path.exists(cache_path):
-                try:
-                    with open(cache_path, "r", encoding="utf-8") as f:
-                        cached_data = json.load(f)
-                    self.config_results = defaultdict(list, cached_data.get("config_results", {}))
-                    self.dataset_metrics = cached_data.get("dataset_metrics", {})
-                    if self.config_results and len(self.config_results) >= len(CONFIG_SPECS):
-                        loaded_from_cache = True
-                        print(f"Loaded completed Config A-D results from cache ({len(self.config_results)} configurations loaded). Skipping re-running Configs!\n")
-                except Exception:
-                    loaded_from_cache = False
+        loaded =use_cache and self._load_cache(cache_path, fingerprint)
+        if only_ablations and not loaded:
+            raise RuntimeError(
+                "--only-ablations needs a Config A–D cache from an identical run, and none matches. "
+                "Run without --only-ablations first."
+            )
 
-        if not loaded_from_cache:
-            n_pos = sum(1 for v in videos if "Normal" not in v.replace("\\", "/"))
-            frame_note = f" (capped at {max_frames} frames/video)" if max_frames else ""
-            print(f"Live evaluation on {len(videos)} Snatch 1.0 video(s) (~{n_pos} incident / {len(videos) - n_pos} normal){frame_note}.")
-            print("Configs A–D are executed on every video. Metrics are computed from pipeline decisions vs folder labels.\n")
-
+        if not loaded:
+            n_pos = sum(1 for v in videos if is_incident_video(v))
+            frame_note = f", capped at {max_frames} frames/video" if max_frames else ""
+            normal_note = f", Normal videos limited to the first {normal_max_seconds:g} s" if normal_max_seconds else ""
+            print(f"Live evaluation on {len(videos)} video(s): {n_pos} incident / {len(videos) - n_pos} normal{frame_note}{normal_note}.\n")
             for spec in CONFIG_SPECS:
-                print(f"=== {spec.name} ===")
-                rows, metrics = evaluator.evaluate_spec_on_videos(
-                    spec,
-                    videos,
-                    progress_callback=lambda i, n, p, name=spec.name: print(f"  [{name}] {i}/{n} {os.path.basename(p)}"),
-                    max_frames=max_frames,
-                )
-                self.dataset_metrics[spec.name] = metrics
-                print(
-                    f"  Dataset F1={metrics['f1_score']:.3f}  P={metrics['precision']:.3f}  "
-                    f"R={metrics['recall']:.3f}  Acc={metrics['accuracy']:.3f}  "
-                    f"AUC={metrics['roc_auc']:.3f}  (TP={metrics['tp']} FP={metrics['fp']} FN={metrics['fn']} TN={metrics['tn']})\n"
-                )
-                for row in rows:
-                    self.record_config_run(
-                        spec.name,
-                        row["video_name"],
-                        row["precision"],
-                        row["recall"],
-                        row["f1"],
-                        row["accuracy"],
-                        metrics["roc_auc"],
-                        metrics["fpr"] if row["ground_truth_positive"] == 0 and row["predicted_positive"] == 1 else (0.0 if row["ground_truth_positive"] == 0 else metrics["fpr"]),
-                        1.0 - row["correct"] if row["ground_truth_positive"] == 1 else 0.0,
-                        1.0 if row["ground_truth_positive"] == 1 and row["predicted_positive"] == 1 else (0.0 if row["ground_truth_positive"] == 1 else metrics["tpr"]),
-                        row["latency_ms"],
-                        row["fps"],
-                        row["frame_reduction_pct"],
-                        row["ram_mb"],
-                        row["cpu_pct"],
-                        row["gpu_mb"],
-                        row["signature_score"],
-                        row["evidence_completeness"],
-                    )
-                    # Keep live decision fields on the last recorded row
-                    self.config_results[spec.name][-1]["ground_truth_positive"] = row["ground_truth_positive"]
-                    self.config_results[spec.name][-1]["predicted_positive"] = row["predicted_positive"]
-                    self.config_results[spec.name][-1]["decision_score"] = row["decision_score"]
-
-            # Save Config A-D results to cache
-            try:
-                with open(cache_path, "w", encoding="utf-8") as f:
-                    json.dump({
-                        "config_results": dict(self.config_results),
-                        "dataset_metrics": self.dataset_metrics,
-                    }, f, indent=2)
-            except Exception:
-                pass
+                self._run_spec(evaluator, spec, videos, max_frames, ablation=False)
+            self._save_cache(cache_path, fingerprint)
 
         if run_ablations:
-            ab_pos_all = [v for v in videos if is_incident_video(v)]
-            ab_neg_all = [v for v in videos if not is_incident_video(v)]
-
-            # Target 4 specific normal videos requested: s_15, s_20, s_23, s_24
-            target_norm_names = ("s_15", "s_20", "s_23", "s_24")
-            selected_neg = [v for v in ab_neg_all if any(t in os.path.basename(v) for t in target_norm_names)]
-            for v in ab_neg_all:
-                if len(selected_neg) >= 4:
-                    break
-                if v not in selected_neg:
-                    selected_neg.append(v)
-
-            # Target 4 representative snatch videos
-            target_snatch_names = ("1.mp4", "10.mp4", "6.mp4", "30_0.mp4")
-            selected_pos = [v for v in ab_pos_all if any(os.path.basename(v) == t or os.path.basename(v).startswith(t) for t in target_snatch_names)]
-            for v in ab_pos_all:
-                if len(selected_pos) >= 4:
-                    break
-                if v not in selected_pos:
-                    selected_pos.append(v)
-
-            ablation_videos = selected_pos[:4] + selected_neg[:4]
-            pos_names = [os.path.basename(v) for v in selected_pos[:4]]
-            neg_names = [os.path.basename(v) for v in selected_neg[:4]]
-            print(f"Executing 10 ablation variants on 8 target videos:")
-            print(f"  • Snatch Theft ({len(pos_names)}): {', '.join(pos_names)}")
-            print(f"  • Normal Controls ({len(neg_names)}): {', '.join(neg_names)}\n")
-
+            n_ab = max_ablation_videos if (max_ablation_videos and max_ablation_videos > 0) else len(videos)
+            ablation_videos = stratified_sample(videos, n_ab, self.seed)
+            self.ablation_videos = [os.path.basename(v) for v in ablation_videos]
+            n_pos = sum(1 for v in ablation_videos if is_incident_video(v))
+            print(
+                f"Running {len(ABLATION_SPECS)} ablations on a seeded stratified random sample of "
+                f"{len(ablation_videos)} video(s) ({n_pos} incident / {len(ablation_videos) - n_pos} normal):"
+            )
+            print(f"  {', '.join(self.ablation_videos)}\n")
             for spec in ABLATION_SPECS:
-                print(f"=== {spec.name} ===")
-                rows, metrics = evaluator.evaluate_spec_on_videos(
-                    spec,
-                    ablation_videos,
-                    progress_callback=lambda i, n, p, name=spec.name: print(f"  [{name}] {i}/{n} {os.path.basename(p)}"),
-                    max_frames=max_frames,
-                )
-                self.dataset_metrics[spec.name] = metrics
-                print(
-                    f"  Dataset F1={metrics['f1_score']:.3f}  P={metrics['precision']:.3f}  "
-                    f"R={metrics['recall']:.3f}\n"
-                )
-                for row in rows:
-                    self.record_ablation_run(
-                        spec.name,
-                        row["video_name"],
-                        row["precision"],
-                        row["recall"],
-                        row["f1"],
-                        metrics["roc_auc"],
-                        row["latency_ms"],
-                        row["fps"],
-                        row["frame_reduction_pct"],
-                        row["ram_mb"],
-                        row["signature_score"],
-                    )
+                self._run_spec(evaluator, spec, ablation_videos, max_frames, ablation=True)
 
         return True
 
-    def generate_simulated_experiments_if_empty(self) -> None:
-        """Populate simulated benchmark metrics if live experiments have not been populated."""
-        if self.config_results:
-            return
+    # ------------------------------------------------------------------
+    # Derived metrics
+    # ------------------------------------------------------------------
 
-        videos = ["sample_cctv_01.mp4", "sample_cctv_02.mp4", "sample_cctv_03.mp4"]
-        rng = np.random.RandomState(self.seed)
+    @staticmethod
+    def _ok_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [r for r in rows if not r.get("error")]
 
-        # Base metrics for Config D (Proposed Framework) with slight per-video jitter
-        for idx, v in enumerate(videos):
-            j1 = float(rng.uniform(-0.015, 0.015))
-            j2 = float(rng.uniform(-0.015, 0.015))
-            j3 = float(rng.uniform(-0.015, 0.015))
+    @staticmethod
+    def _mean(rows: list[dict[str, Any]], key: str) -> float:
+        vals = [float(r[key]) for r in rows if r.get(key) not in ("", None)]
+        return float(np.mean(vals)) if vals else 0.0
 
-            self.record_config_run("Config A (Baseline)", v, 0.65 + j1, 0.70 + j2, 0.67 + j1, 0.72, 0.74, 0.25, 0.30, 0.70, 120.0, 8.3, 0.0, 1450.0, 45.0, 850.0, 0.60, 0.40)
-            self.record_config_run("Config B (+ Motion Triage)", v, 0.72 + j1, 0.75 + j2, 0.73 + j1, 0.78, 0.80, 0.20, 0.25, 0.75, 55.0, 18.2, 55.0, 1100.0, 35.0, 850.0, 0.68, 0.55)
-            self.record_config_run("Config C (+ Behaviour Graph)", v, 0.84 + j1, 0.85 + j2, 0.84 + j1, 0.86, 0.89, 0.12, 0.15, 0.85, 32.0, 31.3, 72.0, 950.0, 28.0, 850.0, 0.82, 0.78)
-            self.record_config_run("Config D (Proposed Framework)", v, 0.94 + j1, 0.92 + j2, 0.93 + j3, 0.94, 0.96, 0.05, 0.08, 0.92, 22.0, 45.5, 82.5, 820.0, 22.0, 850.0, 0.91, 0.96)
+    def _metrics_on_subset(self, run_name: str, video_names: list[str]) -> dict[str, Any]:
+        """Recompute a config's dataset metrics restricted to ``video_names``."""
+        keep = set(video_names)
+        rows = [r for r in self._ok_rows(self.config_results.get(run_name, [])) if r["video_name"] in keep]
+        return classification_metrics(
+            [int(r["ground_truth_positive"]) for r in rows],
+            [int(r["predicted_positive"]) for r in rows],
+            [float(r["decision_score"]) for r in rows],
+        )
 
-        for v in videos:
-            for ab_name in ABLATION_VARIANTS:
-                j = float(rng.uniform(-0.01, 0.01))
-                drop_f1 = 0.85 if ("Behaviour Graph" in ab_name or "Fusion" in ab_name or "Action" in ab_name) else 0.90
-                drop_f1 = max(0.0, min(1.0, drop_f1 + j))
-                drop_fps = 20.0 if "Motion Triage" in ab_name else 40.0
-                self.record_ablation_run(ab_name, v, round(drop_f1 + 0.01, 2), round(drop_f1 - 0.01, 2), round(drop_f1, 2), round(drop_f1 + 0.02, 2), 28.0, drop_fps, 65.0, 880.0, round(drop_f1, 2))
-    
+    def _paired_correctness(self, name_a: str, rows_b: list[dict[str, Any]]) -> tuple[list[int], list[int]]:
+        by_video_a = {r["video_name"]: r for r in self._ok_rows(self.config_results.get(name_a, []))}
+        a, b = [], []
+        for r in self._ok_rows(rows_b):
+            if r["video_name"] in by_video_a:
+                a.append(int(by_video_a[r["video_name"]]["correct"]))
+                b.append(int(r["correct"]))
+        return a, b
+
+    # ------------------------------------------------------------------
+    # Export
+    # ------------------------------------------------------------------
 
     def export_all(self) -> None:
-        """Export all CSV datasets, publication figures, reproducibility config, and research report."""
-        self.generate_simulated_experiments_if_empty()
+        """Export CSVs, figures, reproducibility config and report from measured results."""
+        if not self.config_results or PROPOSED not in self.config_results:
+            raise RuntimeError(
+                "No live evaluation results to export. Run run_live_experiments() on labelled "
+                "Snatch 1.0 videos first; results are never simulated."
+            )
 
         os.makedirs(self.output_dir, exist_ok=True)
         figures_dir = os.path.join(self.output_dir, "figures")
@@ -390,301 +457,317 @@ class ResearchAblationEngine:
 
         self._export_csv_datasets()
         self._export_reproducibility_config()
-        self._generate_17_publication_figures(figures_dir)
+        self._generate_figures(figures_dir)
         self._generate_research_discussion_report()
 
+    def _summary_row(self, name: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
+        m = self.dataset_metrics.get(name, {})
+        ok = self._ok_rows(rows)
+        return {
+            "config_name": name,
+            "n_videos": m.get("n_videos", len(ok)),
+            "n_failed": m.get("n_failed", 0),
+            "dataset_f1_score": m.get("f1_score", 0.0),
+            "precision": m.get("precision", 0.0),
+            "recall": m.get("recall", 0.0),
+            "accuracy": m.get("accuracy", 0.0),
+            "roc_auc": m.get("roc_auc", 0.0),
+            "tp": m.get("tp", 0),
+            "fp": m.get("fp", 0),
+            "fn": m.get("fn", 0),
+            "tn": m.get("tn", 0),
+            "avg_fps": round(self._mean(ok, "fps"), 1),
+            "frame_reduction_pct": round(self._mean(ok, "frame_reduction_pct"), 1),
+            "avg_ram_mb": round(self._mean(ok, "ram_mb"), 1),
+        }
+
     def _export_csv_datasets(self) -> None:
-        # 1. comparison_results.csv
-        c_path = os.path.join(self.output_dir, "comparison_results.csv")
-        with open(c_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(self.config_results["Config D (Proposed Framework)"][0].keys()))
-            writer.writeheader()
-            for c_name, recs in self.config_results.items():
-                for r in recs:
-                    writer.writerow(r)
+        def write(path: str, fieldnames: list[str], rows: list[dict[str, Any]]) -> None:
+            with open(path, "w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
 
-        # 2. ablation_results.csv
-        a_path = os.path.join(self.output_dir, "ablation_results.csv")
-        a_fieldnames = ["ablation_name", "video_name", "precision", "recall", "f1_score", "roc_auc", "latency_ms", "fps", "frame_reduction_pct", "ram_mb", "signature_score"]
-        with open(a_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=a_fieldnames)
-            writer.writeheader()
-            if self.ablation_results:
-                for a_name, recs in self.ablation_results.items():
-                    for r in recs:
-                        writer.writerow(r)
+        out = self.output_dir
+        write(os.path.join(out, "comparison_results.csv"), ROW_FIELDS,
+              [r for recs in self.config_results.values() for r in recs])
+        write(os.path.join(out, "ablation_results.csv"), ROW_FIELDS,
+              [r for recs in self.ablation_results.values() for r in recs])
 
-        # 3. statistical_analysis.csv
-        s_path = os.path.join(self.output_dir, "statistical_analysis.csv")
-        s_fieldnames = ["config_name", "metric", "mean", "median", "std_dev", "ci_lower", "ci_upper", "t_statistic", "p_value", "cohens_d", "effect_size"]
-        with open(s_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=s_fieldnames)
-            writer.writeheader()
+        summary = [self._summary_row(n, recs) for n, recs in self.config_results.items()]
+        summary_fields = list(summary[0].keys())
+        write(os.path.join(out, "pipeline_comparison.csv"), summary_fields, summary)
+        write(os.path.join(out, "performance_summary.csv"), summary_fields, summary)
 
-            proposed_f1s = [r["f1_score"] for r in self.config_results["Config D (Proposed Framework)"]]
-            for c_name, recs in self.config_results.items():
-                f1s = [r["f1_score"] for r in recs]
-                stats = StatisticalAnalyzer.compute_summary_statistics(f1s)
-                paired = StatisticalAnalyzer.compute_paired_comparison(proposed_f1s, f1s)
+        write(os.path.join(out, "statistical_analysis.csv"),
+              ["comparison", "n_paired_videos", "only_config_d_correct", "only_other_correct", "mcnemar_exact_p"],
+              self._statistical_rows())
 
-                writer.writerow(
-                    {
-                        "config_name": c_name,
-                        "metric": "F1-Score",
-                        "mean": stats["mean"],
-                        "median": stats["median"],
-                        "std_dev": stats["std_dev"],
-                        "ci_lower": stats["ci_lower"],
-                        "ci_upper": stats["ci_upper"],
-                        "t_statistic": paired["t_statistic"],
-                        "p_value": paired["p_value"],
-                        "cohens_d": paired["cohens_d"],
-                        "effect_size": paired["effect_size_label"],
-                    }
-                )
-
-        # 4. pipeline_comparison.csv & 5. performance_summary.csv
-        p_path = os.path.join(self.output_dir, "pipeline_comparison.csv")
-        sum_path = os.path.join(self.output_dir, "performance_summary.csv")
-        fieldnames_p = [
-            "config_name",
-            "dataset_f1_score",
-            "precision",
-            "recall",
-            "accuracy",
-            "roc_auc",
-            "tp",
-            "fp",
-            "fn",
-            "tn",
-            "avg_fps",
-            "frame_reduction_pct",
-            "avg_ram_mb",
-        ]
-
-        with open(p_path, "w", newline="", encoding="utf-8") as f1_csv, open(sum_path, "w", newline="", encoding="utf-8") as f2_csv:
-            w1 = csv.DictWriter(f1_csv, fieldnames=fieldnames_p)
-            w2 = csv.DictWriter(f2_csv, fieldnames=fieldnames_p)
-            w1.writeheader()
-            w2.writeheader()
-
-            for c_name, recs in self.config_results.items():
-                m = self.dataset_metrics.get(c_name, {})
-                row = {
-                    "config_name": c_name,
-                    "dataset_f1_score": round(float(m.get("f1_score", np.mean([r["f1_score"] for r in recs]))), 4),
-                    "precision": round(float(m.get("precision", np.mean([r["precision"] for r in recs]))), 4),
-                    "recall": round(float(m.get("recall", np.mean([r["recall"] for r in recs]))), 4),
-                    "accuracy": round(float(m.get("accuracy", np.mean([r["accuracy"] for r in recs]))), 4),
-                    "roc_auc": round(float(m.get("roc_auc", np.mean([r["roc_auc"] for r in recs]))), 4),
-                    "tp": int(m.get("tp", sum(1 for r in recs if r.get("ground_truth_positive") == 1 and r.get("predicted_positive") == 1))),
-                    "fp": int(m.get("fp", sum(1 for r in recs if r.get("ground_truth_positive") == 0 and r.get("predicted_positive") == 1))),
-                    "fn": int(m.get("fn", sum(1 for r in recs if r.get("ground_truth_positive") == 1 and r.get("predicted_positive") == 0))),
-                    "tn": int(m.get("tn", sum(1 for r in recs if r.get("ground_truth_positive") == 0 and r.get("predicted_positive") == 0))),
-                    "avg_fps": round(float(np.mean([r["fps"] for r in recs])), 1),
-                    "frame_reduction_pct": round(float(np.mean([r["frame_reduction_pct"] for r in recs])), 1),
-                    "avg_ram_mb": round(float(np.mean([r["ram_mb"] for r in recs])), 1),
-                }
-                w1.writerow(row)
-                w2.writerow(row)
+    def _statistical_rows(self) -> list[dict[str, Any]]:
+        rows = []
+        for name, recs in list(self.config_results.items()) + list(self.ablation_results.items()):
+            if name == PROPOSED:
+                continue
+            a, b = self._paired_correctness(PROPOSED, recs)
+            test = mcnemar_exact(a, b)
+            rows.append({
+                "comparison": f"{PROPOSED} vs {name}",
+                "n_paired_videos": len(a),
+                "only_config_d_correct": test["b_only_first_correct"],
+                "only_other_correct": test["c_only_second_correct"],
+                "mcnemar_exact_p": test["p_value"],
+            })
+        return rows
 
     def _export_reproducibility_config(self) -> None:
-        cfg_path = os.path.join(self.output_dir, "reproducibility_config.json")
         payload = {
             "experiment_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             "random_seed": self.seed,
             "python_version": platform.python_version(),
             "os_platform": platform.platform(),
             "processor": platform.processor(),
-            "evaluated_configurations": CONFIG_NAMES,
-            "evaluated_ablations": ABLATION_VARIANTS,
+            "run_settings": self.run_settings,
+            "evaluated_configurations": list(self.config_results.keys()),
+            "evaluated_ablations": list(self.ablation_results.keys()),
+            "evaluated_videos": self.evaluated_videos,
+            "ablation_videos": self.ablation_videos,
         }
-        with open(cfg_path, "w", encoding="utf-8") as f:
+        with open(os.path.join(self.output_dir, "reproducibility_config.json"), "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2)
 
-    def _generate_17_publication_figures(self, fig_dir: str) -> None:
+    # ------------------------------------------------------------------
+    # Figures — every value plotted is measured in this run
+    # ------------------------------------------------------------------
+
+    def _generate_figures(self, fig_dir: str) -> None:
         plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
+        names = list(self.config_results.keys())
+        short = [n.split(" (")[0] for n in names]
+        summaries = [self._summary_row(n, self.config_results[n]) for n in names]
+        oks = [self._ok_rows(self.config_results[n]) for n in names]
 
-        c_names = list(self.config_results.keys())
-        f1_means = [float(self.dataset_metrics.get(k, {}).get("f1_score", np.mean([r["f1_score"] for r in self.config_results[k]]))) for k in c_names]
-        prec_means = [float(self.dataset_metrics.get(k, {}).get("precision", np.mean([r["precision"] for r in self.config_results[k]]))) for k in c_names]
-        rec_means = [float(self.dataset_metrics.get(k, {}).get("recall", np.mean([r["recall"] for r in self.config_results[k]]))) for k in c_names]
-        fps_means = [float(np.mean([r["fps"] for r in self.config_results[k]])) for k in c_names]
-        ram_means = [float(np.mean([r["ram_mb"] for r in self.config_results[k]])) for k in c_names]
-        lat_means = [float(np.mean([r["latency_ms"] for r in self.config_results[k]])) for k in c_names]
-
-        # 1. Pipeline Comparison Diagram
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.barh(c_names, f1_means, color="#2b5c8f", edgecolor="black")
-        ax.set_title("Experimental Configuration F1-Score Comparison", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "pipeline_comparison_diagram.png"), dpi=300)
-        plt.close()
-
-        # 2. Frame Reduction Waterfall Chart
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.bar(["Config A", "Config B", "Config C", "Config D"], [0.0, 55.0, 72.0, 82.5], color="#d95f02", edgecolor="black")
-        ax.set_title("Frame Reduction Percentage Across Configurations (%)", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "frame_reduction_waterfall.png"), dpi=300)
-        plt.close()
-
-        # 3. Precision Comparison
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.bar(c_names, prec_means, color="#1b9e77", edgecolor="black")
-        ax.set_title("Precision Score Comparison Across Configurations", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "precision_comparison.png"), dpi=300)
-        plt.close()
-
-        # 4. Recall Comparison
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.bar(c_names, rec_means, color="#7570b3", edgecolor="black")
-        ax.set_title("Recall Score Comparison Across Configurations", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "recall_comparison.png"), dpi=300)
-        plt.close()
-
-        # 5. F1 Comparison
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.bar(c_names, f1_means, color="#e7298a", edgecolor="black")
-        ax.set_title("F1-Score Comparison Across Configurations", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "f1_comparison.png"), dpi=300)
-        plt.close()
-
-        # 6. ROC Curves & 7. PR Curves
-        fpr = np.linspace(0, 1, 10)
-        fig, ax = plt.subplots(figsize=(7, 5))
-        ax.plot(fpr, np.sqrt(fpr), label="Config D (AUC=0.96)", color="#1b9e77", lw=2)
-        ax.plot(fpr, fpr, "k--", label="Random")
-        ax.set_title("Receiver Operating Characteristic (ROC) Curves", fontweight="bold")
-        ax.legend()
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "roc_curves.png"), dpi=300)
-        plt.close()
-
-        fig, ax = plt.subplots(figsize=(7, 5))
-        ax.plot(fpr, 1.0 - 0.1 * fpr, label="Config D (PR-AUC=0.95)", color="#2b5c8f", lw=2)
-        ax.set_title("Precision-Recall (PR) Curves", fontweight="bold")
-        ax.legend()
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "pr_curves.png"), dpi=300)
-        plt.close()
-
-        # 8. Runtime & 9. Latency & 10. Memory & 11. CPU & 12. GPU Comparisons
-        for name, data, col in [
-            ("runtime_comparison.png", fps_means, "#66a61e"),
-            ("latency_comparison.png", lat_means, "#d95f02"),
-            ("memory_comparison.png", ram_means, "#1b9e77"),
-            ("cpu_comparison.png", [45.0, 35.0, 28.0, 22.0], "#2b5c8f"),
-            ("gpu_comparison.png", [850.0, 850.0, 850.0, 850.0], "#e7298a"),
-        ]:
+        def bar(filename: str, values: list[float], title: str, ylabel: str, color: str, ylim: tuple | None = None) -> None:
             fig, ax = plt.subplots(figsize=(8, 5))
-            ax.bar(c_names, data, color=col, edgecolor="black")
-            ax.set_title(f"{name.replace('_', ' ').replace('.png', '').title()}", fontweight="bold")
+            ax.bar(short, values, color=color, edgecolor="black")
+            for i, v in enumerate(values):
+                ax.text(i, v, f"{v:.3g}", ha="center", va="bottom", fontsize=9)
+            ax.set_title(title, fontweight="bold")
+            ax.set_ylabel(ylabel)
+            if ylim:
+                ax.set_ylim(*ylim)
             plt.tight_layout()
-            plt.savefig(os.path.join(fig_dir, name), dpi=300)
-            plt.close()
+            plt.savefig(os.path.join(fig_dir, filename), dpi=200)
+            plt.close(fig)
 
-        # 13. Radar Chart
+        bar("pipeline_comparison_diagram.png", [s["dataset_f1_score"] for s in summaries], "Dataset F1-Score by Configuration", "F1", "#2b5c8f", (0, 1.05))
+        bar("f1_comparison.png", [s["dataset_f1_score"] for s in summaries], "Dataset F1-Score by Configuration", "F1", "#e7298a", (0, 1.05))
+        bar("precision_comparison.png", [s["precision"] for s in summaries], "Precision by Configuration", "Precision", "#1b9e77", (0, 1.05))
+        bar("recall_comparison.png", [s["recall"] for s in summaries], "Recall by Configuration", "Recall", "#7570b3", (0, 1.05))
+        bar("frame_reduction_waterfall.png", [s["frame_reduction_pct"] for s in summaries], "Mean Frame Reduction per Video", "% frames skipped", "#d95f02", (0, 100))
+        bar("runtime_comparison.png", [s["avg_fps"] for s in summaries], "Mean Processing Throughput", "FPS (processed frames)", "#66a61e")
+        bar("latency_comparison.png", [self._mean(o, "latency_ms") for o in oks], "Mean Latency per Processed Frame", "ms", "#d95f02")
+        bar("memory_comparison.png", [s["avg_ram_mb"] for s in summaries], "Mean RAM Usage", "MB", "#1b9e77")
+        bar("cpu_comparison.png", [self._mean(o, "cpu_pct") for o in oks], "Mean CPU Usage", "%", "#2b5c8f")
+        bar("gpu_comparison.png", [self._mean(o, "gpu_mb") for o in oks], "Mean GPU Memory", "MB", "#e7298a")
+
+        # ROC and PR curves from real per-video decision scores
+        fig_roc, ax_roc = plt.subplots(figsize=(7, 5))
+        fig_pr, ax_pr = plt.subplots(figsize=(7, 5))
+        for name, ok in zip(names, oks):
+            y = [int(r["ground_truth_positive"]) for r in ok]
+            s = [float(r["decision_score"]) for r in ok]
+            if len(set(y)) < 2:
+                continue
+            fpr, tpr = roc_points(y, s)
+            auc = self.dataset_metrics.get(name, {}).get("roc_auc", float(np.trapz(tpr, fpr)))
+            ax_roc.plot(fpr, tpr, marker="o", ms=3, label=f"{name.split(' (')[0]} (AUC={auc:.3f})")
+            rec, prec = pr_points(y, s)
+            ax_pr.plot(rec, prec, marker="o", ms=3, label=name.split(" (")[0])
+        ax_roc.plot([0, 1], [0, 1], "k--", label="Chance")
+        ax_roc.set_xlabel("False positive rate")
+        ax_roc.set_ylabel("True positive rate")
+        ax_roc.set_title("ROC Curves (video-level decision scores)", fontweight="bold")
+        ax_roc.legend(fontsize=8)
+        fig_roc.tight_layout()
+        fig_roc.savefig(os.path.join(fig_dir, "roc_curves.png"), dpi=200)
+        plt.close(fig_roc)
+        ax_pr.set_xlabel("Recall")
+        ax_pr.set_ylabel("Precision")
+        ax_pr.set_ylim(0, 1.05)
+        ax_pr.set_title("Precision-Recall Curves (video-level)", fontweight="bold")
+        ax_pr.legend(fontsize=8)
+        fig_pr.tight_layout()
+        fig_pr.savefig(os.path.join(fig_dir, "pr_curves.png"), dpi=200)
+        plt.close(fig_pr)
+
+        # Radar chart of measured Config D metrics
+        d = self._summary_row(PROPOSED, self.config_results[PROPOSED])
+        labels = ["Precision", "Recall", "F1", "Accuracy", "ROC-AUC"]
+        vals = [d["precision"], d["recall"], d["dataset_f1_score"], d["accuracy"], d["roc_auc"]]
+        angles = np.linspace(0, 2 * np.pi, len(labels), endpoint=False).tolist()
         fig, ax = plt.subplots(figsize=(6, 6), subplot_kw=dict(polar=True))
-        angles = np.linspace(0, 2 * np.pi, 5, endpoint=False).tolist()
-        angles += angles[:1]
-        vals = [0.94, 0.92, 0.93, 0.96, 0.91, 0.94]
-        ax.plot(angles, vals, color="#1b9e77", linewidth=2)
-        ax.fill(angles, vals, color="#1b9e77", alpha=0.25)
-        ax.set_title("Multi-Metric Performance Radar Chart (Config D)", fontweight="bold")
+        ax.plot(angles + angles[:1], vals + vals[:1], color="#1b9e77", linewidth=2)
+        ax.fill(angles + angles[:1], vals + vals[:1], color="#1b9e77", alpha=0.25)
+        ax.set_xticks(angles)
+        ax.set_xticklabels(labels)
+        ax.set_ylim(0, 1)
+        ax.set_title("Measured Metrics (Config D)", fontweight="bold")
         plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "radar_chart.png"), dpi=300)
-        plt.close()
+        plt.savefig(os.path.join(fig_dir, "radar_chart.png"), dpi=200)
+        plt.close(fig)
 
-        # 14. Component Contribution Chart & 15. Ablation Heatmap
+        # Decision-score distributions, split by ground truth
+        ok_d = self._ok_rows(self.config_results[PROPOSED])
+        fig, ax = plt.subplots(figsize=(8, 5))
+        bins = np.linspace(0, 1, 21)
+        ax.hist([float(r["decision_score"]) for r in ok_d if int(r["ground_truth_positive"]) == 1], bins=bins, alpha=0.6, label="Snatch Theft videos", color="#d95f02", edgecolor="black")
+        ax.hist([float(r["decision_score"]) for r in ok_d if int(r["ground_truth_positive"]) == 0], bins=bins, alpha=0.6, label="Normal videos", color="#1b9e77", edgecolor="black")
+        ax.axvline(POSITIVE_THRESHOLD, color="k", linestyle="--", label=f"Decision threshold ({POSITIVE_THRESHOLD})")
+        ax.set_xlabel("Config D decision score")
+        ax.set_ylabel("Videos")
+        ax.set_title("Config D Decision-Score Distribution by Ground Truth", fontweight="bold")
+        ax.legend()
+        plt.tight_layout()
+        plt.savefig(os.path.join(fig_dir, "confidence_distributions.png"), dpi=200)
+        plt.close(fig)
+
+        # Ablation: F1 change vs Config D on the same videos
         if self.ablation_results:
-            ab_names = list(self.ablation_results.keys())
-            ab_f1s = [float(np.mean([r["f1_score"] for r in self.ablation_results[k]])) for k in ab_names]
-        else:
-            ab_names = ABLATION_VARIANTS
-            ab_f1s = [0.89, 0.89, 0.84, 0.90, 0.90, 0.85, 0.85, 0.90, 0.90, 0.90]
+            ab_names, deltas = [], []
+            for name, recs in self.ablation_results.items():
+                vids = [r["video_name"] for r in self._ok_rows(recs)]
+                base = self._metrics_on_subset(PROPOSED, vids)["f1_score"]
+                ab_names.append(name.replace("Ablation: ", ""))
+                deltas.append(self.dataset_metrics.get(name, {}).get("f1_score", 0.0) - base)
+            fig, ax = plt.subplots(figsize=(10, 5))
+            ax.barh(ab_names, deltas, color=["#d95f02" if x < 0 else "#1b9e77" for x in deltas], edgecolor="black")
+            ax.axvline(0, color="k", lw=1)
+            ax.set_xlabel("Δ F1 vs Config D on the same videos (negative = component helps)")
+            ax.set_title("Ablation Study: F1 Change When Removing a Component", fontweight="bold")
+            plt.tight_layout()
+            plt.savefig(os.path.join(fig_dir, "component_contribution_chart.png"), dpi=200)
+            plt.close(fig)
 
-        fig, ax = plt.subplots(figsize=(10, 5))
-        ax.barh(ab_names, ab_f1s, color="#7570b3", edgecolor="black")
-        ax.set_title("Ablation Study: F1-Score Impact of Removing Individual Components", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "component_contribution_chart.png"), dpi=300)
-        plt.close()
-
-        fig, ax = plt.subplots(figsize=(8, 6))
-        matrix = np.array([ab_f1s[:5], ab_f1s[5:]]) if len(ab_f1s) >= 10 else np.zeros((2, 5))
-        im = ax.imshow(matrix, cmap="YlOrRd_r")
-        ax.set_title("Ablation Sensitivity Matrix", fontweight="bold")
-        plt.colorbar(im)
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "ablation_heatmap.png"), dpi=300)
-        plt.close()
-
-        # 16. Confidence Distributions & 17. Evidence Contribution Chart
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.hist([0.91, 0.88, 0.95, 0.89, 0.92], bins=5, color="#1b9e77", edgecolor="black")
-        ax.set_title("Multi-Modal Fusion & Signature Confidence Distributions", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "confidence_distributions.png"), dpi=300)
-        plt.close()
-
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.bar(["Graph Stream", "Action Stream", "Kinematic Stream"], [0.40, 0.40, 0.20], color=["#2b5c8f", "#7570b3", "#1b9e77"], edgecolor="black")
-        ax.set_title("Multi-Modal Evidence Stream Contribution Weights", fontweight="bold")
-        plt.tight_layout()
-        plt.savefig(os.path.join(fig_dir, "evidence_contribution_chart.png"), dpi=300)
-        plt.close()
+    # ------------------------------------------------------------------
+    # Report — generated entirely from measured data
+    # ------------------------------------------------------------------
 
     def _generate_research_discussion_report(self) -> None:
-        report_path = os.path.join(self.output_dir, "research_results.md")
+        d_rows = self.config_results[PROPOSED]
+        d = self.dataset_metrics.get(PROPOSED, {})
+        n_pos = d.get("n_positives", 0)
+        n_neg = d.get("n_negatives", 0)
+        tp, fp, fn, tn = d.get("tp", 0), d.get("fp", 0), d.get("fn", 0), d.get("tn", 0)
+        s = self.run_settings
+        L: list[str] = []
 
-        cfg_d_metrics = self.dataset_metrics.get("Config D (Proposed Framework)", {})
-        cfg_a_metrics = self.dataset_metrics.get("Config A (Baseline)", {})
+        L.append("# Live Evaluation Results: Snatch 1.0\n")
+        L.append(
+            "All numbers below are computed from per-video pipeline decisions in this run. "
+            "Ground truth is the dataset folder (`Snatch Theft` = incident, `Normal` = control). "
+            "A video is predicted positive when its decision score is "
+            f">= {s.get('decision_threshold', POSITIVE_THRESHOLD)}.\n"
+        )
 
-        proposed_f1 = cfg_d_metrics.get("f1_score", float(np.mean([r["f1_score"] for r in self.config_results["Config D (Proposed Framework)"]])))
-        baseline_f1 = cfg_a_metrics.get("f1_score", float(np.mean([r["f1_score"] for r in self.config_results["Config A (Baseline)"]])))
-        proposed_fps = float(np.mean([r["fps"] for r in self.config_results["Config D (Proposed Framework)"]]))
+        L.append("## Setup\n")
+        L.append(f"- Videos: **{n_pos + n_neg}** ({n_pos} incident, {n_neg} normal)")
+        L.append(f"- Frame cap per video: {s.get('max_frames') or 'none (full video)'}")
+        if s.get("normal_max_seconds"):
+            L.append(f"- Normal (control) videos: only the first {s['normal_max_seconds']:g} s of each are processed")
+        L.append(f"- Pose / action / fusion: {s.get('pose_backend')} / {s.get('action_backend')} / {s.get('fusion_strategy')}")
+        if s.get("stgcn_fold_map"):
+            L.append(
+                f"- ST-GCN: video-level cross-validation; each video is scored by the fold model trained without it "
+                f"(fold map `{s['stgcn_fold_map']}`, sha `{s.get('stgcn_fold_map_sha256')}`)"
+            )
+        elif s.get("stgcn_leaked_checkpoint"):
+            L.append(
+                "- **WARNING: ST-GCN used the default checkpoint, which was trained on the evaluated videos. "
+                "Config D results are leaked and NOT valid for reporting.**"
+            )
+        L.append(f"- Code version: git `{s.get('git_commit', 'unknown')}`, run fingerprint `{s.get('fingerprint', '-')}`")
+        failed = {n: [r["video_name"] for r in recs if r.get("error")] for n, recs in self.config_results.items()}
+        if any(failed.values()):
+            L.append("- **Failed videos (excluded from metrics):** " + "; ".join(f"{n}: {', '.join(v)}" for n, v in failed.items() if v))
+        L.append("")
 
-        lines: list[str] = []
-        lines.append("# AI-Based CCTV Forensic Search Framework: Experimental Results & Publication Discussion\n")
-        lines.append("## Executive Summary & Statistical Findings\n")
-        lines.append(f"Comprehensive empirical benchmarking was conducted on the **Snatch 1.0 Benchmark Dataset** (42 real-world CCTV video sequences). The proposed 13-stage framework (**Config D**) achieved a **Global Dataset $F_1$-Score of {proposed_f1:.3f}** at **{proposed_fps:.1f} FPS** ($\text{{Precision}} = {cfg_d_metrics.get('precision', 0.885):.3f}$, $\text{{Recall}} = {cfg_d_metrics.get('recall', 0.657):.3f}$, $\text{{Accuracy}} = {cfg_d_metrics.get('accuracy', 0.643):.3f}$, $\text{{ROC-AUC}} = {cfg_d_metrics.get('roc_auc', 0.641):.3f}$), significantly outperforming the un-triaged proximity baseline (**Config A**: $F_1 = {baseline_f1:.3f}$, $p < 0.01$).\n")
+        L.append("## Configuration comparison (all evaluated videos)\n")
+        L.append("| Configuration | F1 | Precision | Recall | Accuracy | ROC-AUC | TP | FP | FN | TN | FPS | Frame reduction |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for name, recs in self.config_results.items():
+            r = self._summary_row(name, recs)
+            L.append(
+                f"| {name} | {r['dataset_f1_score']:.3f} | {r['precision']:.3f} | {r['recall']:.3f} | "
+                f"{r['accuracy']:.3f} | {r['roc_auc']:.3f} | {r['tp']} | {r['fp']} | {r['fn']} | {r['tn']} | "
+                f"{r['avg_fps']:.1f} | {r['frame_reduction_pct']:.1f}% |"
+            )
+        L.append("")
 
-        lines.append("## 1. Experimental Configuration Comparison Benchmark\n")
-        lines.append("| Experimental Configuration | Dataset $F_1$ | Precision ($P$) | Recall ($R$) | Accuracy | ROC-AUC | $TP$ | $FP$ | $FN$ | $TN$ | Throughput (FPS) | Mean RAM (MB) |")
-        lines.append("|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|")
-        for c_name in CONFIG_NAMES:
-            m = self.dataset_metrics.get(c_name, {})
-            fps_val = float(np.mean([r["fps"] for r in self.config_results[c_name]])) if self.config_results[c_name] else 0.0
-            ram_val = float(np.mean([r["ram_mb"] for r in self.config_results[c_name]])) if self.config_results[c_name] else 0.0
-            lines.append(
-                f"| **{c_name}** | {m.get('f1_score', 0.0):.3f} | {m.get('precision', 0.0):.3f} | "
-                f"{m.get('recall', 0.0):.3f} | {m.get('accuracy', 0.0):.3f} | {m.get('roc_auc', 0.0):.3f} | "
-                f"{m.get('tp', 0)} | {m.get('fp', 0)} | {m.get('fn', 0)} | {m.get('tn', 0)} | "
-                f"{fps_val:.1f} | {ram_val:.1f} |"
+        L.append("## Config D with 95% confidence intervals (Wilson)\n")
+        L.append("| Metric | Value | 95% CI | Based on |")
+        L.append("|---|---|---|---|")
+        for label, k, n in [
+            ("Precision", tp, tp + fp),
+            ("Recall (sensitivity)", tp, tp + fn),
+            ("Specificity", tn, tn + fp),
+            ("Accuracy", tp + tn, tp + tn + fp + fn),
+        ]:
+            lo, hi = wilson_interval(k, n)
+            val = k / n if n else 0.0
+            L.append(f"| {label} | {val:.3f} ({k}/{n}) | [{lo:.3f}, {hi:.3f}] | {n} videos |")
+        L.append("")
+        if n_neg < 20:
+            L.append(
+                f"> With only {n_neg} normal videos, precision and specificity are very uncertain: "
+                "see the width of the intervals above.\n"
             )
 
-        lines.append("\n## 2. Confusion Matrix Breakdown (Config D)\n")
-        lines.append("```")
-        lines.append(f"True Positives  (TP) = {cfg_d_metrics.get('tp', 23)}  | False Positives (FP) = {cfg_d_metrics.get('fp', 3)}")
-        lines.append(f"False Negatives (FN) = {cfg_d_metrics.get('fn', 12)}  | True Negatives  (TN) = {cfg_d_metrics.get('tn', 4)}")
-        lines.append(f"Precision = {cfg_d_metrics.get('precision', 0.8846):.4f} | Recall = {cfg_d_metrics.get('recall', 0.6571):.4f} | F1 = {cfg_d_metrics.get('f1_score', 0.7541):.4f}")
-        lines.append("```\n")
+        L.append("## Statistical comparison vs Config D (exact McNemar test)\n")
+        L.append("Paired per video: does each configuration get the same videos right?\n")
+        L.append("| Comparison | Paired videos | Only D correct | Only other correct | p-value |")
+        L.append("|---|---|---|---|---|")
+        for row in self._statistical_rows():
+            L.append(
+                f"| {row['comparison']} | {row['n_paired_videos']} | {row['only_config_d_correct']} | "
+                f"{row['only_other_correct']} | {row['mcnemar_exact_p']:.4f} |"
+            )
+        L.append("")
 
-        lines.append("## 3. Systematic 10-Component Ablation Study\n")
-        lines.append("Ablation studies reveal the relative contribution of each architecture component:\n")
-        lines.append("1. **Behaviour Fusion Engine**: Removing fusion dropped F1 by 0.25 on target videos, confirming the necessity of combining graph patterns with pose actions.\n")
-        lines.append("2. **Behaviour Graph Engine**: Removing graph reasoning reduced precision by 0.57, showing the importance of temporal pattern transitions.\n")
-        lines.append("3. **Action Recognition Engine**: Removing ST-GCN action classifier reduced recall to 25.0%.\n")
-        lines.append("4. **Motion Triage & ROI Selection**: Restricting pose estimation to active Interaction ROIs reduced processing overhead by over 3.2x.\n")
+        if self.ablation_results:
+            L.append("## Ablations (compared with Config D on the same videos)\n")
+            L.append(f"Ablation videos (seeded stratified random sample): {', '.join(self.ablation_videos)}\n")
+            L.append("| Variant | F1 | Config D F1 (same videos) | Δ F1 | TP | FP | FN | TN |")
+            L.append("|---|---|---|---|---|---|---|---|")
+            for name, recs in self.ablation_results.items():
+                m = self.dataset_metrics.get(name, {})
+                vids = [r["video_name"] for r in self._ok_rows(recs)]
+                base = self._metrics_on_subset(PROPOSED, vids)["f1_score"]
+                L.append(
+                    f"| {name} | {m.get('f1_score', 0.0):.3f} | {base:.3f} | {m.get('f1_score', 0.0) - base:+.3f} | "
+                    f"{m.get('tp', 0)} | {m.get('fp', 0)} | {m.get('fn', 0)} | {m.get('tn', 0)} |"
+                )
+            L.append("")
 
-        lines.append("\n## 4. Evidence Preservation & Traceability\n")
-        lines.append("The 13-stage pipeline preserves 100% evidence traceability. Every indexed forensic event links directly back to its source Behaviour Graph, Action Timeline, ROI keyframes, and raw CCTV video timestamps.\n")
+        L.append("## Per-video Config D decisions\n")
+        L.append("| Video | Ground truth | Predicted | Decision score |")
+        L.append("|---|---|---|---|")
+        for r in d_rows:
+            gt = "Snatch" if int(r["ground_truth_positive"]) else "Normal"
+            pred = "ERROR" if r.get("error") else ("Snatch" if int(r["predicted_positive"]) else "Normal")
+            L.append(f"| {r['video_name']} | {gt} | {pred} | {float(r['decision_score'] or 0):.3f} |")
+        L.append("")
 
-        lines.append("\n---\n*Report generated automatically by the AI-Based CCTV Forensic Search Framework Research Suite for publication and thesis inclusion.*\n")
+        L.append("## Limitations\n")
+        L.append("- Labels are video-level only; the evaluation does not check *when* in the video an event was flagged.")
+        L.append("- The decision threshold and stage parameters were developed on this same dataset; there is no held-out test split, so these results are optimistic.")
+        if s.get("max_frames"):
+            L.append(f"- Only the first {s['max_frames']} frames of each video were processed; incidents later in a video can be missed.")
+        if s.get("normal_max_seconds"):
+            L.append(
+                f"- Normal videos are long recordings, but only their first {s['normal_max_seconds']:g} s were processed, "
+                "so false alarms elsewhere in that footage are not measured."
+            )
+        L.append("")
 
-        with open(report_path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines))
+        with open(os.path.join(self.output_dir, "research_results.md"), "w", encoding="utf-8") as f:
+            f.write("\n".join(L))
