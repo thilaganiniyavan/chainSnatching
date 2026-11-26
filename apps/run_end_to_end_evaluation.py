@@ -39,6 +39,7 @@ from src.pipeline.action_recognition_stage import ActionRecognitionStage
 from src.pipeline.behaviour_fusion_stage import BehaviourFusionStage
 from src.pipeline.snatch_signature_stage import SnatchSignatureStage
 from src.pipeline.forensic_indexing_stage import ForensicIndexingStage
+from src.enhancement.zero_dce_enhancer import ZeroDCEEnhancer
 from src.core.models.frame_context import FrameContext
 from src.evaluation.pipeline_evaluator import PipelineEvaluator, STAGE_NAMES
 
@@ -70,6 +71,32 @@ def run_evaluation_on_video(
 
     # Initialize background subtractor
     mog2 = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=16, detectShadows=True)
+
+    # Conditional Low-Light Enhancement Setup
+    enhancer = None
+    video_is_low_light = False
+    video_mean_lum = 128.0
+
+    if getattr(args, "low_light", "auto") != "never":
+        video_is_low_light, video_mean_lum = ZeroDCEEnhancer.evaluate_video_luminance(
+            video_path, sample_count=15, threshold=getattr(args, "low_light_threshold", 85.0)
+        )
+        should_init_enhancer = (
+            getattr(args, "low_light", "auto") == "always"
+            or (getattr(args, "low_light", "auto") == "auto" and video_is_low_light)
+        )
+        if should_init_enhancer:
+            try:
+                enhancer = ZeroDCEEnhancer(
+                    brightness_threshold=getattr(args, "low_light_threshold", 85.0),
+                    adaptive=(getattr(args, "low_light", "auto") == "auto"),
+                )
+                print(f"  [Low-Light] Zero-DCE active (lum: {video_mean_lum:.1f} < {getattr(args, 'low_light_threshold', 85.0)}).")
+            except Exception as e:
+                print(f"  [Low-Light Warning] ZeroDCEEnhancer init failed: {e}")
+                enhancer = None
+        else:
+            print(f"  [Low-Light] Daytime video (lum: {video_mean_lum:.1f} >= {getattr(args, 'low_light_threshold', 85.0)}). Enhancement bypassed.")
 
     # Initialize all 13 pipeline stages
     tracking_stage = TrackingStage()
@@ -147,9 +174,16 @@ def run_evaluation_on_video(
 
             motion_triaged_cnt += 1
 
+            # Conditional Low-Light Enhancement (Post-Motion, Pre-YOLO)
+            enhanced_frame = frame
+            was_enhanced = False
+            in_lum, out_lum = 0.0, 0.0
+            if enhancer is not None:
+                enhanced_frame, was_enhanced, in_lum, out_lum = enhancer.enhance(frame)
+
             # Semantic Filtering & Detection
             t0 = time.perf_counter()
-            detections = detector.detect(frame)
+            detections = detector.detect(enhanced_frame)
             det_elapsed = (time.perf_counter() - t0) * 1000.0
             stage_times["YOLO Detection"] += det_elapsed
 
@@ -163,11 +197,15 @@ def run_evaluation_on_video(
             processed_cnt += 1
 
             context = FrameContext(
-                frame=frame,
+                frame=enhanced_frame,
                 frame_number=frame_number,
                 timestamp=frame_number / fps,
                 detections=detections,
             )
+            context.metadata["raw_frame"] = frame
+            context.metadata["low_light_enhanced"] = was_enhanced
+            context.metadata["input_brightness"] = round(in_lum, 2)
+            context.metadata["output_brightness"] = round(out_lum, 2)
 
             # Measure each downstream stage individually
             for stage in pipeline.stages:
@@ -258,6 +296,19 @@ def main():
     parser.add_argument("--norm", type=str, default="hip_centered", help="Skeleton normalization strategy")
     parser.add_argument("--action-backend", type=str, default="stgcn", help="Action recognition backend")
     parser.add_argument("--fusion-strategy", type=str, default="weighted_confidence", help="Evidence fusion strategy")
+    parser.add_argument(
+        "--low-light",
+        type=str,
+        default="auto",
+        choices=["auto", "always", "never"],
+        help="Low-light Zero-DCE enhancement mode: 'auto' (conditional per video and frame), 'always' (enhance all motion frames), 'never' (disable). Default: auto.",
+    )
+    parser.add_argument(
+        "--low-light-threshold",
+        type=float,
+        default=85.0,
+        help="Mean grayscale luminance threshold [0-255] below which frames/videos are enhanced (default: 85.0).",
+    )
     args = parser.parse_args()
 
     evaluator = PipelineEvaluator(output_dir=args.output_dir)

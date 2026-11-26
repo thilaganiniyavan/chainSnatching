@@ -86,6 +86,44 @@ class ZeroDCEEnhancer:
         mean_lum = self.compute_mean_brightness(frame)
         return mean_lum < self.brightness_threshold, mean_lum
 
+    @classmethod
+    def evaluate_video_luminance(
+        cls,
+        video_path: str,
+        sample_count: int = 15,
+        threshold: float = 85.0,
+    ) -> tuple[bool, float]:
+        """Sample frames across a video file and evaluate overall mean luminance.
+
+        Args:
+            video_path: Path to the CCTV video file.
+            sample_count: Number of frames evenly sampled across the video.
+            threshold: Mean brightness threshold below which video is low-light.
+
+        Returns:
+            A tuple ``(is_low_light_video, mean_sampled_luminance)``.
+        """
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            return False, 128.0
+
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        step = max(1, total_frames // max(1, sample_count)) if total_frames > 0 else 30
+
+        sampled_lums: list[float] = []
+        frame_idx = 0
+        while len(sampled_lums) < sample_count:
+            ret, frame = cap.read()
+            if not ret or frame is None:
+                break
+            if frame_idx % step == 0:
+                sampled_lums.append(cls.compute_mean_brightness(frame))
+            frame_idx += 1
+        cap.release()
+
+        mean_lum = float(np.mean(sampled_lums)) if sampled_lums else 128.0
+        return mean_lum < threshold, mean_lum
+
     def enhance(self, frame: np.ndarray) -> tuple[np.ndarray, bool, float, float]:
         """Enhance a BGR frame if needed.
 
